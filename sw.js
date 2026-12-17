@@ -1,5 +1,5 @@
-const CACHE='mineletras-v100rc2-'+new URL(self.registration.scope).pathname;
-const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./worlds.js'];
+const CACHE='mineletras-v100rc3-'+new URL(self.registration.scope).pathname;
+const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./worlds.js','./worlds.js?v=100rc3'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
