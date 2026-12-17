@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#5D9B3C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>MineLetras - Giovana | V1.0.0-rc2</title>
+  <title>MineLetras - Giovana | V1.0.0-rc3</title>
   <link rel="manifest" href="manifest.webmanifest">
   <style>
     :root {
@@ -994,12 +994,28 @@
 #mini-stage .motion-slot svg{overflow:visible}
 body.reduced-motion :is(.motion-wing-left,.motion-wing-right,.motion-tail,.motion-eyes,.motion-dragon-body,.motion-cloud,.motion-egg,.motion-flight,.motion-note,.mini-actor){animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){:is(.motion-wing-left,.motion-wing-right,.motion-tail,.motion-eyes,.motion-dragon-body,.motion-cloud,.motion-egg,.motion-flight,.motion-note,.mini-actor){animation:none!important;transition:none!important}}
+
+.world-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.world-controls button{min-height:44px}.world-controls .holding{outline:3px solid #FBBF24}.world-explorer,.world-pet-play,.world-dragon-flight,.world-dragon-guardian,.world-tool-swing,.world-pet-heart{transform-box:fill-box;transform-origin:center}
+.world-explorer{animation:explorerAlive 2.6s ease-in-out infinite}
+.world-pet-play{animation:petPlay 3.2s ease-in-out infinite;transform-origin:center bottom}
+.world-dragon-flight{animation:dragonGlide 4s ease-in-out infinite}
+.world-dragon-guardian{animation:guardianGlide 5.5s ease-in-out infinite}
+.world-tool-swing{transform-origin:left bottom;animation:toolSwing 2.5s ease-in-out infinite}
+.world-pet-heart{animation:heartDrift 3s ease-in-out infinite}
+@keyframes explorerAlive{0%,100%{transform:translate(0,0) rotate(-2deg)}25%{transform:translate(4px,-5px) rotate(2deg)}50%{transform:translate(7px,0) rotate(-1deg)}75%{transform:translate(3px,-4px) rotate(2deg)}}
+@keyframes petPlay{0%,100%{transform:translate(0,0) scale(1)}25%{transform:translate(9px,-7px) rotate(4deg)}50%{transform:translate(16px,0) scale(1.04,.96)}75%{transform:translate(7px,-5px) rotate(-4deg)}}
+@keyframes dragonGlide{0%,100%{transform:translate(-5px,4px) rotate(-3deg)}50%{transform:translate(10px,-12px) rotate(3deg)}}
+@keyframes guardianGlide{0%,100%{transform:translate(-10px,3px) rotate(-4deg)}50%{transform:translate(7px,-6px) rotate(4deg)}}
+@keyframes toolSwing{0%,100%{transform:rotate(-18deg)}45%{transform:rotate(25deg)}60%{transform:rotate(10deg)}}
+@keyframes heartDrift{0%,100%{transform:translateY(0) scale(.9)}50%{transform:translateY(-8px) scale(1.1)}}
+body.reduced-motion :is(.world-explorer,.world-pet-play,.world-dragon-flight,.world-dragon-guardian,.world-tool-swing,.world-pet-heart){animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.world-explorer,.world-pet-play,.world-dragon-flight,.world-dragon-guardian,.world-tool-swing,.world-pet-heart){animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app-shell">
   <!-- ==================== SCREEN 1: HOME & BIOME MAP ==================== -->
-  <section id="world-menu" class="screen active"><h1>MineLetras - Giovana</h1><p>Escolha sua aventura! • V1.0 RC2</p><div class="world-grid" id="world-grid"></div></section><section id="mini-world" class="screen"><div class="mini-top"><button class="mc-btn" onclick="worldMenu()">⌂ Mundos</button><strong id="mini-name"></strong><span id="mini-stars"></span><button class="hud-btn" onclick="miniToggleCalm()" aria-label="Alternar modo calmo">🌿</button></div><div id="mini-stage"></div><div id="mini-question"></div><div id="mini-keys"></div></section><section id="screen-home" class="screen">
+  <section id="world-menu" class="screen active"><h1>MineLetras - Giovana</h1><p>Escolha sua aventura! • V1.0 RC3</p><div class="world-controls"><button id="world-parent-gate" class="parent-gate-btn">🔒 Pais • segure 3s</button><button class="mc-btn" id="world-motion-mode" onclick="toggleWorldMotion()">🌿 Movimento</button></div><div class="world-grid" id="world-grid"></div></section><section id="mini-world" class="screen"><div class="mini-top"><button class="mc-btn" onclick="worldMenu()">⌂ Mundos</button><strong id="mini-name"></strong><span id="mini-stars"></span><button class="hud-btn" onclick="miniToggleCalm()" aria-label="Alternar modo calmo">🌿</button></div><div id="mini-stage"></div><div id="mini-question"></div><div id="mini-keys"></div></section><section id="screen-home" class="screen">
     <div class="home-topbar"><button class="mc-btn" onclick="worldMenu()">⌂ Mundos</button>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <div class="stat-pill">⭐ <span id="home-stars">0</span></div>
@@ -1014,7 +1030,7 @@ body.reduced-motion :is(.motion-wing-left,.motion-wing-right,.motion-tail,.motio
 
     <div class="home-hero">
       <h1 class="home-title pixel-font">MineLetras - Giovana</h1>
-      <div class="home-subtitle">Escolha seu mundo • V1.0.0-rc2</div>
+      <div class="home-subtitle">Escolha seu mundo • V1.0.0-rc3</div>
     </div>
 
     <div class="home-avatar-bar">
@@ -1851,7 +1867,7 @@ function applyGlobalSensoryClasses() {
   document.body.classList.toggle('reduced-motion', !!profile.settings.reducedMotion);
   document.body.classList.toggle('lowercase-mode', !profile.settings.uppercaseOnly);
   const calmBtn = document.getElementById('btn-calm-quick');
-  if (calmBtn) calmBtn.textContent = profile.settings.reducedMotion ? '🧘' : '🌿';
+  if (calmBtn) calmBtn.textContent = profile.settings.reducedMotion ? '🧘' : '🌿'; const worldBtn=document.getElementById('world-motion-mode');if(worldBtn)worldBtn.textContent=profile.settings.reducedMotion?'🧘 Modo Calmo: ligado':'🌿 Modo Calmo: desligado';
 }
 
 // ============================================================
@@ -2601,11 +2617,16 @@ function renderProgressSummary() {
 }
 
 function resetProgress() {
-  if (!confirm('Deseja zerar estrelas e progresso salvo neste dispositivo?')) return;
-  profile = structuredClone(DEFAULT_PROFILE);
-  saveProfile();
-  renderHome();
-  openParentPanel();
+  if (!document.getElementById('modal-parents').classList.contains('open')) return;
+  if (!confirm('Zerar TODO o progresso deste ambiente neste dispositivo? Estrelas, XP, criaturas, inventário, construções e partidas serão apagados. Configurações e palavras da família serão preservadas.')) return;
+  if (!confirm('Confirmar reinício do zero? Esta ação não pode ser desfeita.')) return;
+  runEpoch++;clearIdleTimer();game.state='MAP_SELECT';game.currentWord=null;game.usedWordIdsInStage.clear();
+  if(typeof mini!=='undefined')mini=null;
+  const settings={...profile.settings},customWords=structuredClone(profile.customWords||[]);
+  profile=structuredClone(DEFAULT_PROFILE);profile.settings=settings;profile.customWords=customWords;
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(profile));}catch(e){alert('Não foi possível salvar o reset neste navegador.');return;}
+  saveProfile();renderHome();closeModal('modal-parents');if(typeof worldMenu==='function')worldMenu();else goHome();
+  alert('Progresso zerado! Giovana pode começar uma nova aventura.');
 }
 
 // ============================================================
@@ -2693,5 +2714,5 @@ renderHome();
 </script>
 <section class="intro-overlay" id="intro-overlay" hidden aria-label="Introdução"><h1>Giovana, sua aventura vai começar!</h1><video id="intro-video" playsinline controls preload="none"></video><p id="intro-status" role="status">Preparando sua aventura…</p><button class="mc-btn green" id="intro-begin" hidden>▶ Clique aqui para começar</button><button class="mc-btn" id="intro-skip">Pular introdução ➜</button></section><script>
 let introEpoch=0,introURL=null;async function openIntro(biome){const epoch=++introEpoch,overlay=document.getElementById('intro-overlay'),v=document.getElementById('intro-video'),status=document.getElementById('intro-status'),begin=document.getElementById('intro-begin'),skip=document.getElementById('intro-skip');overlay.hidden=false;begin.hidden=true;skip.hidden=false;status.textContent='Preparando sua aventura…';function finish(){introEpoch++;v.pause();v.removeAttribute('src');v.load();if(introURL)URL.revokeObjectURL(introURL);introURL=null;overlay.hidden=true;startBiome(biome)}begin.onclick=skip.onclick=finish;function ready(msg){if(epoch!==introEpoch)return;status.textContent=msg;begin.hidden=false;skip.hidden=true;begin.focus()}v.onended=()=>ready('Agora é a sua vez de explorar!');v.onerror=()=>ready('O vídeo não carregou. Você já pode começar!');try{const parts=await Promise.all(Array.from({length:9},(_,i)=>fetch('./media/intro-'+i+'.bin').then(r=>{if(!r.ok)throw Error('video');return r.arrayBuffer()})));if(epoch!==introEpoch)return;const blob=new Blob(parts,{type:'video/mp4'});if(blob.size!==8087988)throw Error('video incompleto');introURL=URL.createObjectURL(blob);v.src=introURL;status.textContent='Sua história começa aqui!';try{await v.play()}catch(e){if(epoch===introEpoch)status.textContent='Toque no vídeo para assistir.'}}catch(e){ready('O vídeo não carregou. Você já pode começar!')}}if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
-</script><section id="creature-album" class="intro-overlay" hidden aria-label="Coleção de criaturas"><button class="mc-btn" onclick="closeCreatureAlbum()">Voltar aos mundos</button><h1>Minha coleção</h1><div id="creature-list"></div></section><section id="my-world" class="intro-overlay" hidden aria-label="Meu mundo"><button class="mc-btn" onclick="closeMyWorld()">Voltar aos mundos</button><h1>O mundo da Giovana</h1><div id="my-world-content"></div></section><script src="worlds.js"></script></body>
+</script><section id="creature-album" class="intro-overlay" hidden aria-label="Coleção de criaturas"><button class="mc-btn" onclick="closeCreatureAlbum()">Voltar aos mundos</button><h1>Minha coleção</h1><div id="creature-list"></div></section><section id="my-world" class="intro-overlay" hidden aria-label="Meu mundo"><button class="mc-btn" onclick="closeMyWorld()">Voltar aos mundos</button><h1>O mundo da Giovana</h1><div id="my-world-content"></div></section><script>function toggleWorldMotion(){profile.settings.reducedMotion=!profile.settings.reducedMotion;saveProfile();}</script><script src="worlds.js?v=100rc3"></script></body>
 </html>
