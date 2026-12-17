@@ -1,0 +1,2666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5D9B3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>MineLetras - Giovana | V0.4.0-beta</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root {
+      --grass: #5D9B3C;
+      --grass-light: #7AC74F;
+      --dirt: #8B5A2B;
+      --wood: #A87544;
+      --wood-dark: #7B522D;
+      --stone: #6B7280;
+      --stone-light: #9CA3AF;
+      --sky: #8FD3FE;
+      --cream: #F8FAFC;
+      --ink: #1F2933;
+      --gold: #F59E0B;
+      --gold-light: #FEF3C7;
+      --diamond: #38BDF8;
+      --end-purple: #7C3AED;
+      --end-soft: #EDE9FE;
+      --vowel-bg: #DBEAFE;
+      --vowel-border: #3B82F6;
+      --cons-bg: #F8FAFC;
+      --cons-border: #94A3B8;
+      --radius-block: 10px;
+      --shadow-block: 0 4px 0 rgba(0, 0, 0, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
+      font-family: 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #1E293B;
+      color: var(--ink);
+    }
+
+    .pixel-font {
+      font-family: 'Silkscreen', 'Lexend', monospace;
+      letter-spacing: 0.03em;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+    }
+
+    /* Main Responsive App Shell */
+    #app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-width: 1060px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: #F1F5F9;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0,0,0,0.45);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* Blocky Minecraft-style Buttons */
+    .mc-btn {
+      border: 3px solid #334155;
+      border-radius: var(--radius-block);
+      background: #E2E8F0;
+      color: var(--ink);
+      font-family: 'Lexend', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #334155, inset 0 2px 0 rgba(255,255,255,0.6);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 46px;
+      padding: 6px 14px;
+    }
+    .mc-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #334155;
+    }
+    .mc-btn.green {
+      background: var(--grass-light);
+      border-color: #2E5A1C;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #2E5A1C, inset 0 2px 0 rgba(255,255,255,0.35);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+    }
+    .mc-btn.gold {
+      background: #FBBF24;
+      border-color: #92400E;
+      color: #451A03;
+      box-shadow: 0 4px 0 #92400E, inset 0 2px 0 rgba(255,255,255,0.5);
+    }
+    .mc-btn.blue {
+      background: #38BDF8;
+      border-color: #0369A1;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #0369A1, inset 0 2px 0 rgba(255,255,255,0.4);
+      text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+    }
+    .mc-btn.purple {
+      background: #A78BFA;
+      border-color: #4C1D95;
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 #4C1D95, inset 0 2px 0 rgba(255,255,255,0.35);
+    }
+    .mc-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ================= HOME / MAP SCREEN ================= */
+    #screen-home {
+      background: linear-gradient(180deg, #8FD3FE 0%, #BAE6FD 52%, #5D9B3C 52%, #5D9B3C 58%, #8B5A2B 58%, #6D4420 100%);
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    .home-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #334155;
+      border-radius: 12px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: 0 3px 0 rgba(0,0,0,0.18);
+    }
+
+    .parent-gate-btn {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255,255,255,0.88);
+      border: 2px solid #475569;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+    .parent-gate-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: rgba(56, 189, 248, 0.35);
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+
+    .home-hero {
+      text-align: center;
+      padding: 6px 0 2px;
+    }
+    .home-title {
+      margin: 0;
+      font-size: clamp(1.7rem, 5vw, 2.7rem);
+      color: #FFFFFF;
+      text-shadow: 0 4px 0 #2E5A1C, 3px 0 0 #2E5A1C, -3px 0 0 #2E5A1C, 0 -3px 0 #2E5A1C;
+    }
+    .home-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0F172A;
+      background: rgba(255,255,255,0.82);
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    .home-avatar-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 2px 0;
+    }
+    .avatar-preview-box {
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #334155;
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.18);
+    }
+
+    .biome-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 4px;
+      flex: 1;
+      align-content: start;
+    }
+
+    .biome-card {
+      background: #FFFFFF;
+      border: 4px solid #334155;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.28);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+    .biome-card:hover {
+      transform: translateY(-2px);
+    }
+    .biome-banner {
+      height: 92px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px 14px;
+      position: relative;
+      border-bottom: 4px solid #334155;
+    }
+    .biome-banner.plains {
+      background: linear-gradient(180deg, #8FD3FE 65%, #5D9B3C 65%, #5D9B3C 82%, #8B5A2B 82%);
+    }
+    .biome-banner.cave {
+      background: linear-gradient(180deg, #475569 65%, #334155 65%, #334155 82%, #1E293B 82%);
+    }
+    .biome-banner.end {
+      background: linear-gradient(180deg, #4C1D95 65%, #6D28D9 65%, #E9D5FF 82%, #DDD6FE 82%);
+    }
+    .biome-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .biome-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 99px;
+      align-self: flex-start;
+    }
+    .biome-badge.easy { background: #DCFCE7; color: #166534; }
+    .biome-badge.medium { background: #DBEAFE; color: #1E40AF; }
+    .biome-badge.hard { background: #F3E8FF; color: #6B21A8; }
+
+    .biome-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+    .biome-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: #475569;
+      line-height: 1.35;
+    }
+
+    /* ================= GAMEPLAY SCREEN (100dvh LOCKED) ================= */
+    #screen-game {
+      background: #F8FAFC;
+      display: none;
+      flex-direction: column;
+      height: 100%;
+    }
+    #screen-game.active {
+      display: flex;
+    }
+
+    /* 1. Top HUD (~8%) */
+    .game-hud {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #1E293B;
+      color: #FFFFFF;
+      gap: 8px;
+      border-bottom: 3px solid #0F172A;
+    }
+    .hud-btn {
+      background: #334155;
+      color: #FFFFFF;
+      border: 2px solid #64748B;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .hud-progress {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      justify-content: center;
+    }
+    .progress-node {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid #94A3B8;
+      background: #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #CBD5E1;
+      transition: all 0.25s ease;
+    }
+    .progress-node.done {
+      background: #7AC74F;
+      border-color: #DCFCE7;
+      color: #FFFFFF;
+    }
+    .progress-node.current {
+      background: #FBBF24;
+      border-color: #FEF3C7;
+      color: #451A03;
+      transform: scale(1.12);
+    }
+
+    /* 2. Stage 2D (~34-40%) */
+    .game-stage {
+      flex: 1 1 34%;
+      min-height: 145px;
+      max-height: 320px;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 4px solid #334155;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .stage-bg-plains {
+      background: linear-gradient(180deg, #8FD3FE 0%, #BAE6FD 72%, #5D9B3C 72%, #5D9B3C 82%, #8B5A2B 82%, #744922 100%);
+    }
+    .stage-bg-cave {
+      background: linear-gradient(180deg, #334155 0%, #475569 72%, #64748B 72%, #64748B 82%, #1E293B 82%, #0F172A 100%);
+    }
+    .stage-bg-end {
+      background: linear-gradient(180deg, #3B0764 0%, #581C87 72%, #DDD6FE 72%, #DDD6FE 82%, #C4B5FD 82%, #A78BFA 100%);
+    }
+
+    .stage-clouds {
+      position: absolute;
+      top: 10px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      pointer-events: none;
+      opacity: 0.75;
+    }
+    .cloud-block {
+      position: absolute;
+      background: rgba(255,255,255,0.85);
+      border-radius: 4px;
+      height: 16px;
+    }
+    .stage-bg-cave .cloud-block { background: rgba(56,189,248,0.28); }
+    .stage-bg-end .cloud-block { background: rgba(233,213,255,0.35); }
+
+    .boss-bar-wrap {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #C4B5FD;
+      border-radius: 10px;
+      padding: 4px 12px;
+      color: #FFFFFF;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .boss-bar-wrap.visible {
+      display: flex;
+    }
+    .boss-seg {
+      width: 34px;
+      height: 12px;
+      border-radius: 4px;
+      background: #A855F7;
+      border: 1px solid #F3E8FF;
+      transition: background 0.3s ease;
+    }
+    .boss-seg.cleared {
+      background: #22C55E;
+      border-color: #DCFCE7;
+    }
+
+    .encounter-banner {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      background: rgba(255,255,255,0.92);
+      border: 2px solid #334155;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0F172A;
+      z-index: 4;
+      max-width: 65%;
+    }
+
+    .stage-actors {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 7vw, 72px) 14%;
+      z-index: 3;
+    }
+
+    .actor-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      transition: transform 0.55s ease;
+    }
+    .actor-avatar {
+      width: clamp(66px, 14vw, 108px);
+      height: clamp(66px, 14vw, 108px);
+      transition: transform 0.35s ease;
+    }
+    .actor-pet {
+      width: clamp(38px, 8vw, 56px);
+      height: clamp(38px, 8vw, 56px);
+      transition: transform 0.35s ease;
+    }
+    .actor-target {
+      width: clamp(78px, 17vw, 128px);
+      height: clamp(78px, 17vw, 128px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+      position: relative;
+    }
+    .actor-target.boss-size {
+      width: clamp(115px, 23vw, 176px);
+      height: clamp(92px, 18vw, 140px);
+    }
+
+    .bonus-ore-btn {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #0284C7;
+      border-radius: 12px;
+      padding: 4px 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.78rem;
+      color: #0369A1;
+      cursor: pointer;
+      z-index: 6;
+      box-shadow: 0 3px 0 #0284C7;
+    }
+    .bonus-ore-btn.visible {
+      display: inline-flex;
+    }
+
+    /* Animations (disabled when reducedMotion) */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    @keyframes keyShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+    @keyframes hintPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #B45309, 0 0 0 0 rgba(245,158,11,0.55); }
+      50% { transform: scale(1.06); box-shadow: 0 4px 0 #B45309, 0 0 0 8px rgba(245,158,11,0.0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) rotate(180deg) scale(0.4); opacity: 0; }
+    }
+
+    .anim-float { animation: gentleFloat 2.4s ease-in-out infinite; }
+    .anim-walk { animation: walkBob 0.35s ease-in-out infinite; }
+    .anim-attack { transform: translateX(28px) scale(1.06); }
+    .anim-defeated { transform: scale(0.2) translateY(-20px); opacity: 0; }
+    .key-shake { animation: keyShake 0.24s ease-in-out; }
+    .key-hint {
+      background: #FEF08A !important;
+      border-color: #B45309 !important;
+      color: #451A03 !important;
+      animation: hintPulse 1.3s ease-in-out infinite;
+    }
+
+    body.reduced-motion .anim-float,
+    body.reduced-motion .anim-walk,
+    body.reduced-motion .key-shake,
+    body.reduced-motion .key-hint {
+      animation: none !important;
+    }
+    body.reduced-motion .key-hint {
+      box-shadow: 0 0 0 4px #F59E0B !important;
+    }
+
+    #confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      overflow: hidden;
+    }
+    .confetti-pixel {
+      position: absolute;
+      width: 11px;
+      height: 11px;
+      border-radius: 2px;
+      animation: confettiFall 0.9s ease-out forwards;
+    }
+
+    /* Reward Toast Overlay inside stage */
+    .stage-feedback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.32);
+      z-index: 10;
+    }
+    .stage-feedback.visible {
+      display: flex;
+    }
+    .feedback-card {
+      background: #FFFFFF;
+      border: 4px solid #F59E0B;
+      border-radius: 18px;
+      padding: 12px 22px;
+      text-align: center;
+      box-shadow: 0 8px 0 rgba(0,0,0,0.22);
+      animation: popIn 0.22s ease-out;
+    }
+    .feedback-stars {
+      font-size: 1.8rem;
+      letter-spacing: 4px;
+    }
+    .feedback-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1E293B;
+      margin-top: 2px;
+    }
+
+    /* 3. Word Challenge Board (~22%) */
+    .word-panel {
+      flex: 0 0 auto;
+      background: #FFFFFF;
+      border-bottom: 3px solid #CBD5E1;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .word-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .word-cue-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .word-emoji-box {
+      width: 54px;
+      height: 54px;
+      border: 3px solid #64748B;
+      border-radius: 12px;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: inset 0 -3px 0 #CBD5E1;
+      flex-shrink: 0;
+    }
+
+    .listen-btn {
+      min-height: 48px;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+    }
+
+    .tools-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tool-btn {
+      min-height: 46px;
+      min-width: 48px;
+      padding: 4px 9px;
+      border: 3px solid #475569;
+      border-radius: 10px;
+      background: #F1F5F9;
+      font-weight: 800;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #475569;
+      color: #1E293B;
+    }
+    .tool-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #475569; }
+    .tool-btn.tnt { background: #FEE2E2; border-color: #B91C1C; color: #991B1B; box-shadow: 0 3px 0 #B91C1C; }
+    .tool-btn.potion { background: #FEF3C7; border-color: #B45309; color: #92400E; box-shadow: 0 3px 0 #B45309; }
+    .tool-btn.pickaxe { background: #E0F2FE; border-color: #0369A1; color: #075985; box-shadow: 0 3px 0 #0369A1; }
+    .tool-btn.peek { background: #F3E8FF; border-color: #6B21A8; color: #581C87; box-shadow: 0 3px 0 #6B21A8; }
+    .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .slots-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 54px;
+      padding: 2px 0;
+    }
+
+    .letter-slot {
+      width: clamp(38px, 9.5vw, 54px);
+      height: clamp(44px, 10.5vw, 56px);
+      border: 3px solid #94A3B8;
+      border-radius: 10px;
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.3rem, 4.5vw, 1.85rem);
+      font-weight: 800;
+      color: #1E293B;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+    .letter-slot.syl-0 { background: #EFF6FF; border-color: #93C5FD; }
+    .letter-slot.syl-1 { background: #F0FDF4; border-color: #86EFAC; }
+    .letter-slot.syl-2 { background: #FEFCE8; border-color: #FDE047; }
+    .letter-slot.syl-3 { background: #FAF5FF; border-color: #D8B4FE; }
+
+    .letter-slot.current {
+      border-color: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+      transform: translateY(-2px);
+    }
+    .letter-slot.filled {
+      background: #DCFCE7 !important;
+      border-color: #15803D !important;
+      color: #14532D;
+    }
+    .letter-slot.accent-glow {
+      background: #FEF3C7 !important;
+      border-color: #D97706 !important;
+      color: #92400E;
+    }
+    .letter-slot .ghost-char {
+      color: rgba(30, 41, 59, 0.24);
+      pointer-events: none;
+    }
+
+    /* 4. Custom Virtual Keyboard (~36%) */
+    .keyboard-zone {
+      flex: 0 0 auto;
+      background: #E2E8F0;
+      padding: 8px 6px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      justify-content: center;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .kb-key {
+      flex: 1 1 0;
+      max-width: 68px;
+      min-width: 30px;
+      min-height: 48px;
+      height: clamp(48px, 7.2dvh, 62px);
+      border: 3px solid var(--cons-border);
+      border-radius: 10px;
+      background: var(--cons-bg);
+      color: var(--ink);
+      font-family: 'Lexend', sans-serif;
+      font-size: clamp(1.15rem, 3.8vw, 1.5rem);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background 0.12s ease;
+      padding: 0;
+    }
+    .kb-key.filtered-key {
+      max-width: 84px;
+      min-height: 58px;
+      height: clamp(58px, 9.5dvh, 74px);
+      font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+    .kb-key.vowel {
+      background: var(--vowel-bg);
+      border-color: var(--vowel-border);
+      color: #1E3A8A;
+      box-shadow: 0 4px 0 #1D4ED8;
+    }
+    .kb-key:active,
+    .kb-key.phys-active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #475569;
+    }
+
+    body.lowercase-mode .letter-slot,
+    body.lowercase-mode .kb-key {
+      text-transform: lowercase;
+    }
+
+    /* ================= MODALS (CHEST, ALBUM, STAGE COMPLETE, PARENTS) ================= */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 90dvh;
+      background: #FFFFFF;
+      border: 4px solid #334155;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .modal-header {
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+    .modal-content {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tabs-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      border-bottom: 2px solid #E2E8F0;
+      padding-bottom: 8px;
+    }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 2px solid #CBD5E1;
+      background: #F8FAFC;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #38BDF8;
+      border-color: #0284C7;
+      color: #FFFFFF;
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 12px; }
+    .tab-pane.active { display: flex; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: #F8FAFC;
+      border: 2px solid #E2E8F0;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+    .setting-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .setting-sub {
+      font-size: 0.78rem;
+      color: #64748B;
+      display: block;
+    }
+
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .shop-card {
+      border: 3px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+      background: #F8FAFC;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .shop-card.equipped {
+      border-color: #22C55E;
+      background: #F0FDF4;
+    }
+
+    .qa-result-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+    .qa-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+    }
+    .qa-item.pass { background: #DCFCE7; color: #166534; }
+    .qa-item.fail { background: #FEE2E2; color: #991B1B; }
+
+    .form-inline {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .form-inline input, .form-inline select {
+      padding: 8px 10px;
+      border: 2px solid #94A3B8;
+      border-radius: 8px;
+      font-family: 'Lexend', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+      .word-emoji-box { width: 46px; height: 46px; font-size: 1.65rem; }
+      .tool-btn span.tool-label { display: none; }
+      .kb-row { gap: 4px; }
+      .kb-key { border-width: 2px; border-radius: 8px; font-size: 1.05rem; }
+    }
+   .intro-overlay{position:fixed;inset:0;z-index:9999;background:#172d24;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto;text-align:center}.intro-overlay[hidden]{display:none}.intro-overlay video{width:min(100%,800px);max-height:65dvh;background:#101c16;border:3px solid #7ac74f;border-radius:12px}.intro-overlay h1{font-size:clamp(20px,5vw,32px);margin:0}.intro-overlay button{min-height:48px}.progress-node{width:36px;height:36px;font-size:17px}.hud-progress{position:relative;gap:6px}.kb-key{min-height:48px}.kb-row{flex-wrap:wrap}.game-hud{flex-wrap:wrap}.home-title{font-family:system-ui,sans-serif}.game-stage:after{content:"";position:absolute;bottom:12%;left:8%;right:8%;border-top:5px dashed #f9dba0;opacity:.8;pointer-events:none}.screen.active{overflow-y:auto}#screen-game.active{overflow-y:auto}.game-stage{flex-shrink:0}.keyboard-zone{flex-shrink:0} @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}} .kb-key{min-width:48px!important;flex:1 1 48px}.kb-row{flex-wrap:wrap;justify-content:center}.keyboard-zone{overflow:visible}.stage-actors{padding-bottom:14%}.game-stage{min-height:185px}.hud-progress:before{content:"";position:absolute;left:8%;right:8%;top:50%;border-top:3px dashed #94a3b8;z-index:0}.progress-node{position:relative;z-index:1}.progress-node.current{outline:2px solid #fff7c2;outline-offset:2px}.intro-overlay button[hidden]{display:none!important} @media(max-width:480px){.game-stage{min-height:150px}.game-hud{gap:6px}.progress-node{width:32px;height:32px}.kb-key{max-width:56px}.kb-row{gap:5px}} #world-menu,#mini-world{overflow-y:auto;background:linear-gradient(#9cdcf8 0 46%,#67a84b 46% 53%,#81552f 53%);padding:16px;gap:12px;color:#173524}#world-menu h1{text-align:center;margin:0;text-shadow:2px 2px white}#world-menu>p{text-align:center;margin:0;background:#fffde8;padding:8px;border-radius:8px}.world-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.world-card{border:3px solid #283d32;border-radius:12px;background:#fffdf3;box-shadow:0 5px #293b32;padding:8px;display:flex;flex-direction:column;gap:6px;text-align:center;font-weight:800}.world-card svg{height:112px;width:100%;background:#c0e7ed;border-radius:7px}.world-card small{font-weight:500}.mini-top{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fffdf3;padding:8px;border-radius:9px}.mini-top strong{font-size:15px}#mini-stage{background:#b6dfea;border:3px solid #304e3c;border-radius:12px;min-height:180px}#mini-stage svg{width:100%;display:block;max-height:280px}#mini-question,#mini-keys{background:#fffdf3;border:2px solid #304e3c;border-radius:10px;padding:10px;text-align:center}#mini-question h2{margin:4px}.mini-letters{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:8px}.mini-letter{display:grid;place-items:center;width:42px;height:48px;background:#e2ecda;border:2px solid #8b9d80;border-radius:5px;font-weight:900;font-size:24px}.mini-letter.current{background:#ffedb5;border-color:#9d651a}#mini-keys{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}#mini-keys button{min-width:48px;min-height:48px}.mini-pop{animation:miniPop .45s ease-out}@keyframes miniPop{from{opacity:.4;transform:scale(.85)}to{opacity:1;transform:scale(1)}}body.reduced-motion .mini-pop{animation:none}.mini-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap} </style>
+</head>
+<body>
+<div id="app-shell">
+  <!-- ==================== SCREEN 1: HOME & BIOME MAP ==================== -->
+  <section id="world-menu" class="screen active"><h1>MineLetras - Giovana</h1><p>Escolha sua aventura! • V0.4 beta</p><div class="world-grid" id="world-grid"></div></section><section id="mini-world" class="screen"><div class="mini-top"><button class="mc-btn" onclick="worldMenu()">⌂ Mundos</button><strong id="mini-name"></strong><span id="mini-stars"></span></div><div id="mini-stage"></div><div id="mini-question"></div><div id="mini-keys"></div></section><section id="screen-home" class="screen">
+    <div class="home-topbar"><button class="mc-btn" onclick="worldMenu()">⌂ Mundos</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <div class="stat-pill">⭐ <span id="home-stars">0</span></div>
+        <div class="stat-pill">✨ <span id="home-xp">0</span> XP</div>
+        <div class="stat-pill">🧨 <span id="home-tnt">3</span></div>
+      </div>
+      <button id="btn-parent-gate" class="parent-gate-btn" title="Segure por 3 segundos para abrir o Painel dos Pais">
+        <div class="parent-gate-fill" id="parent-gate-fill"></div>
+        <span style="position:relative; z-index:1;">🔒 Pais (segure 3s)</span>
+      </button>
+    </div>
+
+    <div class="home-hero">
+      <h1 class="home-title pixel-font">MineLetras - Giovana</h1>
+      <div class="home-subtitle">Escolha seu mundo • V0.4.0-beta</div>
+    </div>
+
+    <div class="home-avatar-bar">
+      <div class="avatar-preview-box">
+        <div id="home-avatar-svg" style="width:52px; height:52px;"></div>
+        <div id="home-pet-svg" style="width:36px; height:36px;"></div>
+        <button class="mc-btn gold" onclick="openChestModal()">🎒 Baú &amp; Pets</button>
+        <button class="mc-btn purple" onclick="openAlbumModal()">📖 Álbum</button>
+      </div>
+    </div>
+
+    <div class="biome-grid">
+      <!-- Biome 1 -->
+      <div class="biome-card">
+        <div class="biome-banner plains">
+          <div id="banner-creeper" style="width:56px; height:56px;"></div>
+          <div id="banner-door" style="width:46px; height:64px;"></div>
+        </div>
+        <div class="biome-body">
+          <span class="biome-badge easy">NÍVEL FÁCIL • 3–4 LETRAS</span>
+          <h3 class="biome-title">1. Planície Verde</h3>
+          <p class="biome-desc">Creeper, Porta de Madeira, Zumbi e Baú do Tesouro. Letras-guia suaves e teclado filtrado.</p>
+          <button class="mc-btn green" style="margin-top:auto;" onclick="openIntro('plains')">▶ JOGAR PLANÍCIE</button>
+        </div>
+      </div>
+
+      <!-- Biome 2 -->
+      <div class="biome-card">
+        <div class="biome-banner cave">
+          <div id="banner-skeleton" style="width:56px; height:56px;"></div>
+          <div id="banner-ore" style="width:52px; height:52px;"></div>
+        </div>
+        <div class="biome-body">
+          <span class="biome-badge medium">NÍVEL MÉDIO • 5–6 LETRAS</span>
+          <h3 class="biome-title">2. Caverna de Diamante</h3>
+          <p class="biome-desc">Bloco de Diamante, Esqueleto, Ponte Quebrada e Aranha. Sílabas coloridas e teclado colorido.</p>
+          <button class="mc-btn blue" style="margin-top:auto;" onclick="openIntro('cave')">▶ JOGAR CAVERNA</button>
+        </div>
+      </div>
+
+      <!-- Biome 3 -->
+      <div class="biome-card">
+        <div class="biome-banner end">
+          <div id="banner-dragon" style="width:82px; height:64px;"></div>
+          <div id="banner-enderman" style="width:48px; height:64px;"></div>
+        </div>
+        <div class="biome-body">
+          <span class="biome-badge hard">NÍVEL DIFÍCIL • BOSS FINAL</span>
+          <h3 class="biome-title">3. Ilha do Ender Dragon</h3>
+          <p class="biome-desc">Enderman, Porta de Ferro e o chefe Ender Dragon (3 palavras curtas com checkpoints!).</p>
+          <button class="mc-btn purple" style="margin-top:auto;" onclick="openIntro('end')">▶ ENFRENTAR DRAGÃO</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SCREEN 2: GAMEPLAY ==================== -->
+  <section id="screen-game" class="screen">
+    <!-- Top HUD -->
+    <div class="game-hud">
+      <button class="hud-btn" onclick="goHome()">🏠 Mapa</button>
+      <div class="hud-progress" id="hud-progress"></div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-weight:800; font-size:0.9rem;">⭐ <span id="hud-stars">0</span></span>
+        <button class="hud-btn" id="btn-calm-quick" onclick="toggleQuickCalm()" title="Modo Calmo (Movimento Reduzido)">🌿</button>
+      </div>
+    </div>
+
+    <!-- 2D Animated Stage -->
+    <div id="game-stage" class="game-stage stage-bg-plains">
+      <div class="stage-clouds">
+        <div class="cloud-block" style="left:8%; top:6px; width:74px;"></div>
+        <div class="cloud-block" style="left:42%; top:18px; width:96px;"></div>
+        <div class="cloud-block" style="left:75%; top:8px; width:68px;"></div>
+      </div>
+
+      <div class="encounter-banner" id="encounter-banner">Encontrou um Creeper!</div>
+
+      <div class="boss-bar-wrap" id="boss-bar-wrap">
+        <span>🐉 DRAGÃO:</span>
+        <div class="boss-seg" id="boss-seg-0"></div>
+        <div class="boss-seg" id="boss-seg-1"></div>
+        <div class="boss-seg" id="boss-seg-2"></div>
+      </div>
+
+      <button class="bonus-ore-btn" id="bonus-ore-btn" onclick="usePickaxeBonus()">
+        ⛏️ Minerar Diamante (+1 ⭐)
+      </button>
+
+      <div class="stage-actors">
+        <div class="actor-group" id="player-group">
+          <div class="actor-pet" id="stage-pet"></div>
+          <div class="actor-avatar" id="stage-avatar"></div>
+        </div>
+        <div class="actor-target" id="stage-target"></div>
+      </div>
+
+      <div id="confetti-layer"></div>
+
+      <div class="stage-feedback" id="stage-feedback">
+        <div class="feedback-card">
+          <div class="feedback-stars" id="feedback-stars">⭐⭐⭐</div>
+          <div class="feedback-text" id="feedback-text">MUITO BEM!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Word Challenge Board -->
+    <div class="word-panel">
+      <div class="word-top-row">
+        <div class="word-cue-group">
+          <div class="word-emoji-box" id="word-emoji">🏠</div>
+          <button class="mc-btn blue listen-btn" onclick="speakCurrentWord()" title="Ouvir palavra (Espaço no PC)">
+            🔊 OUVIR
+          </button>
+        </div>
+        <div class="tools-bar">
+          <button class="tool-btn potion" id="btn-potion" onclick="useLightPotion()" title="Poção de Luz: mostra a próxima letra">
+            ✨ <span class="tool-label">DICA</span>
+          </button>
+          <button class="tool-btn tnt" id="btn-tnt" onclick="useTNT()" title="Dinamite TNT: completa a próxima sílaba!">
+            🧨 <span id="game-tnt-count">3</span>
+          </button>
+          <button class="tool-btn pickaxe" id="btn-pickaxe" onclick="usePickaxeBonus()" title="Picareta: minera bloco bônus (+1 estrela)">
+            ⛏️ <span class="tool-label">BÔNUS</span>
+          </button>
+          <button class="tool-btn peek" id="btn-peek" style="display:none;" onclick="usePeek()" title="Espiar a palavra por 2 segundos">
+            👀 <span class="tool-label">ESPIAR</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="slots-row" id="slots-row"></div>
+    </div>
+
+    <!-- Custom Virtual Keyboard -->
+    <div class="keyboard-zone" id="keyboard-zone"></div>
+  </section>
+
+  <!-- ==================== MODAL: STAGE COMPLETE ==================== -->
+  <div id="modal-complete" class="modal-backdrop">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-header">
+        <h2 class="pixel-font">🏆 FASE CONCLUÍDA!</h2>
+      </div>
+      <div class="modal-content" style="text-align:center; align-items:center;">
+        <div style="font-size:3rem;">🎉⭐🎉</div>
+        <h3 id="complete-title" style="margin:0; font-size:1.3rem;">Você venceu a Planície Verde!</h3>
+        <p id="complete-summary" style="margin:0; color:#475569; font-weight:700;"></p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+          <button class="mc-btn green" onclick="replayCurrentBiome()">🔄 Jogar de Novo</button>
+          <button class="mc-btn blue" onclick="closeCompleteAndHome()">🗺️ Mapa de Biomas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHEST (AVATAR & PETS) ==================== -->
+  <div id="modal-chest" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🎒 Baú de Recompensas (⭐ <span id="chest-stars">0</span>)</h2>
+        <button class="hud-btn" onclick="closeModal('modal-chest')">✕ Fechar</button>
+      </div>
+      <div class="modal-content">
+        <div>
+          <h3 style="margin:0 0 8px;">Armadura e Coroa da Exploradora</h3>
+          <div class="shop-grid" id="armor-shop-grid"></div>
+        </div>
+        <div>
+          <h3 style="margin:0 0 8px;">Pets Companheiros</h3>
+          <div class="shop-grid" id="pet-shop-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MOB ALBUM ==================== -->
+  <div id="modal-album" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>📖 Álbum de Aventuras (Toque para ouvir!)</h2>
+        <button class="hud-btn" onclick="closeModal('modal-album')">✕ Fechar</button>
+      </div>
+      <div class="modal-content">
+        <div class="shop-grid" id="album-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PARENT PANEL ==================== -->
+  <div id="modal-parents" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ Painel dos Pais &amp; Acessibilidade TEA</h2>
+        <button class="hud-btn" onclick="closeModal('modal-parents')">✕ Fechar</button>
+      </div>
+      <div class="modal-content">
+        <div class="tabs-bar">
+          <button class="tab-btn active" onclick="switchParentTab('tab-sensory', this)">🌿 Sensorial</button>
+          <button class="tab-btn" onclick="switchParentTab('tab-pedagogy', this)">📚 Pedagogia</button>
+          <button class="tab-btn" onclick="switchParentTab('tab-family', this)">❤️ Família</button>
+          <button class="tab-btn" onclick="switchParentTab('tab-qa', this)">🧪 Progresso &amp; QA</button>
+        </div>
+
+        <!-- Tab Sensory -->
+        <div id="tab-sensory" class="tab-pane active">
+          <div class="setting-row">
+            <div><span class="setting-label">Volume da Narração (Voz pt-BR)</span><span class="setting-sub">Leitura das palavras e letras</span></div>
+            <input type="range" min="0" max="1" step="0.1" id="set-voice-vol" onchange="saveSettingsFromUI()" />
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Volume dos Efeitos Sonoros (SFX)</span><span class="setting-sub">Cliques suaves de madeira e sinos</span></div>
+            <input type="range" min="0" max="1" step="0.1" id="set-sfx-vol" onchange="saveSettingsFromUI()" />
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Modo Calmo (Movimento Reduzido)</span><span class="setting-sub">Remove animações contínuas, tremores e confetes</span></div>
+            <input type="checkbox" id="set-reduced-motion" style="width:22px;height:22px;" onchange="saveSettingsFromUI()" />
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Dica Automática por Inatividade</span><span class="setting-sub">Ilumina suavemente a próxima letra sem som alarmante</span></div>
+            <select id="set-idle-hint" onchange="saveSettingsFromUI()">
+              <option value="0">Desligado (só botão Dica)</option>
+              <option value="6">Após 6 segundos</option>
+              <option value="10">Após 10 segundos (padrão)</option>
+              <option value="15">Após 15 segundos</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Tab Pedagogy -->
+        <div id="tab-pedagogy" class="tab-pane">
+          <div class="setting-row">
+            <div><span class="setting-label">Nível de Palavras</span><span class="setting-sub">Automático usa o nível de cada bioma</span></div>
+            <select id="set-diff-override" onchange="saveSettingsFromUI()">
+              <option value="biome">Por Bioma (Padrão)</option>
+              <option value="easy">Sempre Fácil (3–4 letras)</option>
+              <option value="medium">Sempre Médio (5–6 letras)</option>
+              <option value="hard">Sempre Difícil (6–9 letras)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Layout do Teclado</span><span class="setting-sub">Filtrado reduz carga visual no início</span></div>
+            <select id="set-kb-mode" onchange="saveSettingsFromUI()">
+              <option value="auto">Automático (Filtrado no Fácil / QWERTY Colorido)</option>
+              <option value="FILTERED">Sempre Filtrado (palavras + 3 extras)</option>
+              <option value="ALPHABETICAL">Alfabético (A–Z)</option>
+              <option value="QWERTY_COLORED">QWERTY Colorido (vogais em azul)</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Letras em CAIXA ALTA (Bastão)</span><span class="setting-sub">Recomendado para alfabetização aos 5 anos</span></div>
+            <input type="checkbox" id="set-uppercase" style="width:22px;height:22px;" onchange="saveSettingsFromUI()" />
+          </div>
+          <div class="setting-row">
+            <div><span class="setting-label">Acentuação Assistida</span><span class="setting-sub">Aceita A para Ã/Á e C para Ç exibindo o acento</span></div>
+            <input type="checkbox" id="set-tolerant-accents" style="width:22px;height:22px;" onchange="saveSettingsFromUI()" />
+          </div>
+        </div>
+
+        <!-- Tab Family Words -->
+        <div id="tab-family" class="tab-pane">
+          <p style="margin:0; font-size:0.86rem; color:#475569;">
+            Cadastre palavras afetivas (nome da sua filha, mamãe, papai, pets como Jack/Gaia, comidas favoritas). Elas entram nas fases com narração em português!
+          </p>
+          <div class="form-inline">
+            <input type="text" id="custom-word-input" placeholder="Ex: MAMÃE ou JACK" maxlength="12" style="flex:1; min-width:140px; text-transform:uppercase;" />
+            <select id="custom-word-emoji">
+              <option value="❤️">❤️ Família</option>
+              <option value="👧">👧 Menina</option>
+              <option value="🐶">🐶 Cachorro</option>
+              <option value="🐱">🐱 Gato</option>
+              <option value="🍿">🍿 Pipoca</option>
+              <option value="🦄">🦄 Brinquedo</option>
+              <option value="🍓">🍓 Fruta</option>
+              <option value="⭐">⭐ Especial</option>
+            </select>
+            <select id="custom-word-level">
+              <option value="easy">Fácil</option>
+              <option value="medium">Médio</option>
+              <option value="hard">Difícil</option>
+            </select>
+            <button class="mc-btn green" onclick="addCustomWord()">+ Adicionar</button>
+          </div>
+          <div id="custom-words-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Tab Progress & QA -->
+        <div id="tab-qa" class="tab-pane">
+          <div class="setting-row">
+            <div>
+              <span class="setting-label">Resumo de Alfabetização</span>
+              <span class="setting-sub" id="progress-summary-text">Carregando...</span>
+            </div>
+            <button class="mc-btn" onclick="resetProgress()" style="font-size:0.78rem; min-height:36px;">Zerar Progresso</button>
+          </div>
+          <div id="mastery-lists" style="font-size:0.84rem; color:#334155;"></div>
+          <hr style="width:100%; border:none; border-top:2px solid #E2E8F0;" />
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <strong>Suíte de Testes Automatizados (QA Engine)</strong>
+            <button class="mc-btn blue" style="min-height:38px; font-size:0.82rem;" onclick="runAutomatedQASuite()">▶ Rodar Testes QA</button>
+          </div>
+          <div class="qa-result-list" id="qa-results"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// 1. DATA CATALOG (45 OFFICIAL WORDS + BIOMES + COSMETICS)
+// ============================================================
+const OFFICIAL_WORDS = [{"id": "word_01", "word": "CASA", "normalizedWord": "CASA", "syllables": ["CA", "SA"], "level": "easy", "category": "Construção", "emoji": "🏠"}, {"id": "word_02", "word": "BOLA", "normalizedWord": "BOLA", "syllables": ["BO", "LA"], "level": "easy", "category": "Objeto", "emoji": "⚽"}, {"id": "word_03", "word": "PATO", "normalizedWord": "PATO", "syllables": ["PA", "TO"], "level": "easy", "category": "Animal", "emoji": "🦆"}, {"id": "word_04", "word": "GATO", "normalizedWord": "GATO", "syllables": ["GA", "TO"], "level": "easy", "category": "Animal", "emoji": "🐱"}, {"id": "word_05", "word": "SOL", "normalizedWord": "SOL", "syllables": ["SOL"], "level": "easy", "category": "Natureza", "emoji": "☀️"}, {"id": "word_06", "word": "LUA", "normalizedWord": "LUA", "syllables": ["LU", "A"], "level": "easy", "category": "Natureza", "emoji": "🌙"}, {"id": "word_07", "word": "SAPO", "normalizedWord": "SAPO", "syllables": ["SA", "PO"], "level": "easy", "category": "Animal", "emoji": "🐸"}, {"id": "word_08", "word": "VACA", "normalizedWord": "VACA", "syllables": ["VA", "CA"], "level": "easy", "category": "Animal", "emoji": "🐄"}, {"id": "word_09", "word": "BOLO", "normalizedWord": "BOLO", "syllables": ["BO", "LO"], "level": "easy", "category": "Comida", "emoji": "🎂"}, {"id": "word_10", "word": "FADA", "normalizedWord": "FADA", "syllables": ["FA", "DA"], "level": "easy", "category": "Fantasia", "emoji": "🧚"}, {"id": "word_11", "word": "DADO", "normalizedWord": "DADO", "syllables": ["DA", "DO"], "level": "easy", "category": "Objeto", "emoji": "🎲"}, {"id": "word_12", "word": "MALA", "normalizedWord": "MALA", "syllables": ["MA", "LA"], "level": "easy", "category": "Objeto", "emoji": "🧳"}, {"id": "word_13", "word": "MÃO", "normalizedWord": "MAO", "syllables": ["MÃO"], "level": "easy", "category": "Corpo", "emoji": "✋"}, {"id": "word_14", "word": "PÉ", "normalizedWord": "PE", "syllables": ["PÉ"], "level": "easy", "category": "Corpo", "emoji": "🦶"}, {"id": "word_15", "word": "PEIXE", "normalizedWord": "PEIXE", "syllables": ["PEI", "XE"], "level": "easy", "category": "Animal", "emoji": "🐟"}, {"id": "word_16", "word": "PORTA", "normalizedWord": "PORTA", "syllables": ["POR", "TA"], "level": "medium", "category": "Construção", "emoji": "🚪"}, {"id": "word_17", "word": "PEDRA", "normalizedWord": "PEDRA", "syllables": ["PE", "DRA"], "level": "medium", "category": "Bloco", "emoji": "🪨"}, {"id": "word_18", "word": "PORCO", "normalizedWord": "PORCO", "syllables": ["POR", "CO"], "level": "medium", "category": "Animal", "emoji": "🐷"}, {"id": "word_19", "word": "LOBO", "normalizedWord": "LOBO", "syllables": ["LO", "BO"], "level": "medium", "category": "Animal", "emoji": "🐺"}, {"id": "word_20", "word": "BLOCO", "normalizedWord": "BLOCO", "syllables": ["BLO", "CO"], "level": "medium", "category": "Bloco", "emoji": "🟩"}, {"id": "word_21", "word": "TERRA", "normalizedWord": "TERRA", "syllables": ["TER", "RA"], "level": "medium", "category": "Bloco", "emoji": "🟫"}, {"id": "word_22", "word": "FOGO", "normalizedWord": "FOGO", "syllables": ["FO", "GO"], "level": "medium", "category": "Natureza", "emoji": "🔥"}, {"id": "word_23", "word": "OURO", "normalizedWord": "OURO", "syllables": ["OU", "RO"], "level": "medium", "category": "Minério", "emoji": "🪙"}, {"id": "word_24", "word": "FERRO", "normalizedWord": "FERRO", "syllables": ["FER", "RO"], "level": "medium", "category": "Minério", "emoji": "⛓️"}, {"id": "word_25", "word": "NUVEM", "normalizedWord": "NUVEM", "syllables": ["NU", "VEM"], "level": "medium", "category": "Natureza", "emoji": "☁️"}, {"id": "word_26", "word": "ESPADA", "normalizedWord": "ESPADA", "syllables": ["ES", "PA", "DA"], "level": "medium", "category": "Ferramenta", "emoji": "🗡️"}, {"id": "word_27", "word": "BARCO", "normalizedWord": "BARCO", "syllables": ["BAR", "CO"], "level": "medium", "category": "Transporte", "emoji": "🛶"}, {"id": "word_28", "word": "NOITE", "normalizedWord": "NOITE", "syllables": ["NOI", "TE"], "level": "medium", "category": "Natureza", "emoji": "🌃"}, {"id": "word_29", "word": "CHAVE", "normalizedWord": "CHAVE", "syllables": ["CHA", "VE"], "level": "medium", "category": "Objeto", "emoji": "🗝️"}, {"id": "word_30", "word": "ÁRVORE", "normalizedWord": "ARVORE", "syllables": ["ÁR", "VO", "RE"], "level": "medium", "category": "Natureza", "emoji": "🌳"}, {"id": "word_31", "word": "PICARETA", "normalizedWord": "PICARETA", "syllables": ["PI", "CA", "RE", "TA"], "level": "hard", "category": "Ferramenta", "emoji": "⛏️"}, {"id": "word_32", "word": "DIAMANTE", "normalizedWord": "DIAMANTE", "syllables": ["DI", "A", "MAN", "TE"], "level": "hard", "category": "Minério", "emoji": "💎"}, {"id": "word_33", "word": "DINAMITE", "normalizedWord": "DINAMITE", "syllables": ["DI", "NA", "MI", "TE"], "level": "hard", "category": "Objeto", "emoji": "🧨"}, {"id": "word_34", "word": "ESQUELETO", "normalizedWord": "ESQUELETO", "syllables": ["ES", "QUE", "LE", "TO"], "level": "hard", "category": "Criatura", "emoji": "💀"}, {"id": "word_35", "word": "ZUMBI", "normalizedWord": "ZUMBI", "syllables": ["ZUM", "BI"], "level": "hard", "category": "Criatura", "emoji": "🧟"}, {"id": "word_36", "word": "CASTELO", "normalizedWord": "CASTELO", "syllables": ["CAS", "TE", "LO"], "level": "hard", "category": "Construção", "emoji": "🏰"}, {"id": "word_37", "word": "CAVERNA", "normalizedWord": "CAVERNA", "syllables": ["CA", "VER", "NA"], "level": "hard", "category": "Lugar", "emoji": "🕳️"}, {"id": "word_38", "word": "FLORESTA", "normalizedWord": "FLORESTA", "syllables": ["FLO", "RES", "TA"], "level": "hard", "category": "Lugar", "emoji": "🌲"}, {"id": "word_39", "word": "TESOURO", "normalizedWord": "TESOURO", "syllables": ["TE", "SOU", "RO"], "level": "hard", "category": "Objeto", "emoji": "💰"}, {"id": "word_40", "word": "DRAGÃO", "normalizedWord": "DRAGAO", "syllables": ["DRA", "GÃO"], "level": "hard", "category": "Criatura", "emoji": "🐉"}, {"id": "word_41", "word": "ESTRELA", "normalizedWord": "ESTRELA", "syllables": ["ES", "TRE", "LA"], "level": "hard", "category": "Natureza", "emoji": "⭐"}, {"id": "word_42", "word": "ESCUDO", "normalizedWord": "ESCUDO", "syllables": ["ES", "CU", "DO"], "level": "hard", "category": "Ferramenta", "emoji": "🛡️"}, {"id": "word_43", "word": "PONTE", "normalizedWord": "PONTE", "syllables": ["PON", "TE"], "level": "hard", "category": "Construção", "emoji": "🌉"}, {"id": "word_44", "word": "PORTAL", "normalizedWord": "PORTAL", "syllables": ["POR", "TAL"], "level": "hard", "category": "Lugar", "emoji": "🌀"}, {"id": "word_45", "word": "CRISTAL", "normalizedWord": "CRISTAL", "syllables": ["CRIS", "TAL"], "level": "hard", "category": "Minério", "emoji": "🔮"}];
+
+const BIOMES = {
+  plains: {
+    id: 'plains',
+    name: 'Planície Verde',
+    level: 'easy',
+    bgClass: 'stage-bg-plains',
+    encounters: [
+      { id: 'enc_creeper', type: 'mob', entityKey: 'creeper', displayName: 'Creeper Amigável', wordsCount: 1 },
+      { id: 'enc_wdoor', type: 'obstacle', entityKey: 'wooden_door', displayName: 'Porta de Madeira', wordsCount: 1 },
+      { id: 'enc_zombie', type: 'mob', entityKey: 'zombie', displayName: 'Zumbi Simpático', wordsCount: 1 },
+      { id: 'enc_chest', type: 'obstacle', entityKey: 'treasure_chest', displayName: 'Baú do Tesouro', wordsCount: 1 }
+    ]
+  },
+  cave: {
+    id: 'cave',
+    name: 'Caverna de Diamante',
+    level: 'medium',
+    bgClass: 'stage-bg-cave',
+    encounters: [
+      { id: 'enc_ore', type: 'obstacle', entityKey: 'diamond_ore', displayName: 'Bloco de Diamante', wordsCount: 1 },
+      { id: 'enc_skeleton', type: 'mob', entityKey: 'skeleton', displayName: 'Esqueleto Brincalhão', wordsCount: 1 },
+      { id: 'enc_bridge', type: 'obstacle', entityKey: 'broken_bridge', displayName: 'Ponte Quebrada', wordsCount: 1 },
+      { id: 'enc_spider', type: 'mob', entityKey: 'spider', displayName: 'Aranha Fofa', wordsCount: 1 }
+    ]
+  },
+  end: {
+    id: 'end',
+    name: 'Ilha do Ender Dragon',
+    level: 'hard',
+    bgClass: 'stage-bg-end',
+    encounters: [
+      { id: 'enc_enderman', type: 'mob', entityKey: 'enderman', displayName: 'Enderman Gentil', wordsCount: 1 },
+      { id: 'enc_idoor', type: 'obstacle', entityKey: 'iron_door', displayName: 'Porta de Ferro', wordsCount: 1 },
+      { id: 'enc_dragon', type: 'boss', entityKey: 'ender_dragon', displayName: 'Ender Dragon', wordsCount: 3 }
+    ]
+  }
+};
+
+const ARMORS = [
+  { id: 'leather', name: 'Aventureira', color: '#A87544', accent: '#7B522D', cost: 0 },
+  { id: 'gold', name: 'Armadura Ouro', color: '#FBBF24', accent: '#D97706', cost: 6 },
+  { id: 'diamond', name: 'Armadura Diamante', color: '#38BDF8', accent: '#0284C7', cost: 12 },
+  { id: 'emerald', name: 'Armadura Esmeralda', color: '#34D399', accent: '#059669', cost: 18 },
+  { id: 'crown', name: 'Coroa Real', color: '#F472B6', accent: '#DB2777', cost: 24, hasCrown: true }
+];
+
+const PETS = [
+  { id: 'none', name: 'Sem Pet', cost: 0 },
+  { id: 'wolf', name: 'Lobinho', cost: 4 },
+  { id: 'cat', name: 'Gatinho', cost: 8 },
+  { id: 'sheep', name: 'Ovelha Rosa', cost: 14 }
+];
+
+const ALBUM_MOBS = [
+  { key: 'creeper', name: 'CREEPER' },
+  { key: 'zombie', name: 'ZUMBI' },
+  { key: 'skeleton', name: 'ESQUELETO' },
+  { key: 'spider', name: 'ARANHA' },
+  { key: 'enderman', name: 'ENDERMAN' },
+  { key: 'ender_dragon', name: 'ENDER DRAGON' }
+];
+
+// ============================================================
+// 2. INLINE PIXEL-ART SVG RENDERERS (ZERO BROKEN IMAGES)
+// ============================================================
+function getAvatarSVG(armorId) {
+  const armor = ARMORS.find(a => a.id === armorId) || ARMORS[0];
+  const crown = armor.hasCrown
+    ? `<rect x="4" y="0" width="8" height="2" fill="#FBBF24"/><rect x="4" y="-1" width="2" height="1" fill="#FDE047"/><rect x="7" y="-1" width="2" height="1" fill="#38BDF8"/><rect x="10" y="-1" width="2" height="1" fill="#FDE047"/>`
+    : '';
+  return `<svg class="pixel-art" viewBox="0 -1 16 18" width="100%" height="100%">
+    ${crown}
+    <!-- Hair & Head -->
+    <rect x="4" y="1" width="8" height="7" fill="#FCD5B5"/>
+    <rect x="3" y="1" width="10" height="2" fill="#5C3A21"/>
+    <rect x="3" y="3" width="1" height="4" fill="#5C3A21"/>
+    <rect x="12" y="3" width="1" height="4" fill="#5C3A21"/>
+    <!-- Eyes & Blush -->
+    <rect x="5" y="4" width="2" height="2" fill="#1E293B"/>
+    <rect x="5" y="4" width="1" height="1" fill="#FFFFFF"/>
+    <rect x="9" y="4" width="2" height="2" fill="#1E293B"/>
+    <rect x="9" y="4" width="1" height="1" fill="#FFFFFF"/>
+    <rect x="4" y="6" width="1" height="1" fill="#FDA4AF"/>
+    <rect x="11" y="6" width="1" height="1" fill="#FDA4AF"/>
+    <rect x="7" y="6" width="2" height="1" fill="#9A3412"/>
+    <!-- Body / Armor -->
+    <rect x="4" y="8" width="8" height="5" fill="${armor.color}"/>
+    <rect x="5" y="9" width="6" height="2" fill="${armor.accent}"/>
+    <rect x="2" y="8" width="2" height="4" fill="#FCD5B5"/>
+    <rect x="12" y="8" width="2" height="4" fill="#FCD5B5"/>
+    <!-- Diamond Sword in right hand -->
+    <rect x="14" y="4" width="2" height="5" fill="#38BDF8"/>
+    <rect x="13" y="8" width="3" height="1" fill="#78350F"/>
+    <!-- Legs -->
+    <rect x="4" y="13" width="3" height="4" fill="#334155"/>
+    <rect x="9" y="13" width="3" height="4" fill="#334155"/>
+  </svg>`;
+}
+
+function getPetSVG(petId) {
+  if (petId === 'wolf') {
+    return `<svg class="pixel-art" viewBox="0 0 12 12" width="100%" height="100%">
+      <rect x="2" y="2" width="2" height="2" fill="#CBD5E1"/>
+      <rect x="7" y="2" width="2" height="2" fill="#CBD5E1"/>
+      <rect x="2" y="4" width="7" height="5" fill="#E2E8F0"/>
+      <rect x="3" y="5" width="1" height="1" fill="#0F172A"/>
+      <rect x="7" y="5" width="1" height="1" fill="#0F172A"/>
+      <rect x="4" y="7" width="3" height="2" fill="#94A3B8"/>
+      <rect x="5" y="7" width="1" height="1" fill="#0F172A"/>
+      <rect x="2" y="9" width="7" height="1" fill="#38BDF8"/>
+      <rect x="3" y="10" width="2" height="2" fill="#CBD5E1"/>
+      <rect x="6" y="10" width="2" height="2" fill="#CBD5E1"/>
+    </svg>`;
+  }
+  if (petId === 'cat') {
+    return `<svg class="pixel-art" viewBox="0 0 12 12" width="100%" height="100%">
+      <rect x="2" y="2" width="2" height="2" fill="#FB923C"/>
+      <rect x="8" y="2" width="2" height="2" fill="#FB923C"/>
+      <rect x="2" y="4" width="8" height="5" fill="#FDBA74"/>
+      <rect x="3" y="5" width="2" height="2" fill="#16A34A"/>
+      <rect x="7" y="5" width="2" height="2" fill="#16A34A"/>
+      <rect x="5" y="7" width="2" height="1" fill="#FB7185"/>
+      <rect x="3" y="9" width="6" height="3" fill="#FB923C"/>
+    </svg>`;
+  }
+  if (petId === 'sheep') {
+    return `<svg class="pixel-art" viewBox="0 0 12 12" width="100%" height="100%">
+      <rect x="1" y="3" width="10" height="6" fill="#F9A8D4"/>
+      <rect x="2" y="2" width="8" height="8" fill="#FBCFE8"/>
+      <rect x="3" y="4" width="6" height="4" fill="#FDE68A"/>
+      <rect x="4" y="5" width="1" height="1" fill="#1E293B"/>
+      <rect x="7" y="5" width="1" height="1" fill="#1E293B"/>
+      <rect x="3" y="10" width="2" height="2" fill="#92400E"/>
+      <rect x="7" y="10" width="2" height="2" fill="#92400E"/>
+    </svg>`;
+  }
+  return '';
+}
+
+function getEntitySVG(key, state = 'closed', progressRatio = 0) {
+  if (key === 'creeper') {
+    return `<svg class="pixel-art" viewBox="0 0 16 18" width="100%" height="100%">
+      <rect x="4" y="1" width="8" height="8" fill="#4ADE80"/>
+      <rect x="4" y="1" width="2" height="2" fill="#22C55E"/>
+      <rect x="10" y="2" width="2" height="2" fill="#22C55E"/>
+      <rect x="5" y="3" width="2" height="2" fill="#14532D"/>
+      <rect x="9" y="3" width="2" height="2" fill="#14532D"/>
+      <rect x="7" y="5" width="2" height="2" fill="#14532D"/>
+      <rect x="6" y="6" width="1" height="2" fill="#14532D"/>
+      <rect x="9" y="6" width="1" height="2" fill="#14532D"/>
+      <!-- Cute rosy cheeks -->
+      <rect x="4" y="5" width="1" height="1" fill="#FDA4AF"/>
+      <rect x="11" y="5" width="1" height="1" fill="#FDA4AF"/>
+      <rect x="5" y="9" width="6" height="6" fill="#22C55E"/>
+      <rect x="4" y="15" width="3" height="3" fill="#16A34A"/>
+      <rect x="9" y="15" width="3" height="3" fill="#16A34A"/>
+    </svg>`;
+  }
+  if (key === 'zombie') {
+    return `<svg class="pixel-art" viewBox="0 0 16 18" width="100%" height="100%">
+      <rect x="4" y="1" width="8" height="7" fill="#6EE7B7"/>
+      <rect x="5" y="4" width="2" height="2" fill="#064E3B"/>
+      <rect x="9" y="4" width="2" height="2" fill="#064E3B"/>
+      <rect x="6" y="6" width="4" height="1" fill="#065F46"/>
+      <rect x="4" y="8" width="8" height="5" fill="#0EA5E9"/>
+      <rect x="1" y="8" width="3" height="2" fill="#6EE7B7"/>
+      <rect x="12" y="8" width="3" height="2" fill="#6EE7B7"/>
+      <rect x="4" y="13" width="3" height="4" fill="#4338CA"/>
+      <rect x="9" y="13" width="3" height="4" fill="#4338CA"/>
+    </svg>`;
+  }
+  if (key === 'skeleton') {
+    return `<svg class="pixel-art" viewBox="0 0 16 18" width="100%" height="100%">
+      <rect x="4" y="1" width="8" height="7" fill="#F1F5F9"/>
+      <rect x="5" y="3" width="2" height="2" fill="#334155"/>
+      <rect x="9" y="3" width="2" height="2" fill="#334155"/>
+      <rect x="7" y="5" width="2" height="1" fill="#64748B"/>
+      <rect x="5" y="6" width="6" height="1" fill="#475569"/>
+      <rect x="5" y="8" width="6" height="5" fill="#E2E8F0"/>
+      <rect x="6" y="9" width="4" height="1" fill="#94A3B8"/>
+      <rect x="6" y="11" width="4" height="1" fill="#94A3B8"/>
+      <rect x="3" y="8" width="2" height="5" fill="#CBD5E1"/>
+      <rect x="11" y="8" width="2" height="5" fill="#CBD5E1"/>
+      <rect x="5" y="13" width="2" height="4" fill="#CBD5E1"/>
+      <rect x="9" y="13" width="2" height="4" fill="#CBD5E1"/>
+    </svg>`;
+  }
+  if (key === 'spider') {
+    return `<svg class="pixel-art" viewBox="0 0 18 14" width="100%" height="100%">
+      <rect x="4" y="4" width="10" height="6" fill="#475569"/>
+      <rect x="5" y="5" width="8" height="4" fill="#64748B"/>
+      <rect x="6" y="6" width="2" height="2" fill="#FB7185"/>
+      <rect x="10" y="6" width="2" height="2" fill="#FB7185"/>
+      <rect x="8" y="6" width="1" height="1" fill="#FDA4AF"/>
+      <!-- Cute blocky legs -->
+      <rect x="1" y="7" width="3" height="2" fill="#334155"/>
+      <rect x="1" y="9" width="2" height="3" fill="#334155"/>
+      <rect x="14" y="7" width="3" height="2" fill="#334155"/>
+      <rect x="15" y="9" width="2" height="3" fill="#334155"/>
+      <rect x="4" y="10" width="2" height="3" fill="#334155"/>
+      <rect x="12" y="10" width="2" height="3" fill="#334155"/>
+    </svg>`;
+  }
+  if (key === 'enderman') {
+    return `<svg class="pixel-art" viewBox="0 0 16 22" width="100%" height="100%">
+      <rect x="5" y="1" width="6" height="6" fill="#1E1B4B"/>
+      <rect x="5" y="3" width="2" height="1" fill="#E879F9"/>
+      <rect x="9" y="3" width="2" height="1" fill="#E879F9"/>
+      <rect x="6" y="7" width="4" height="6" fill="#312E81"/>
+      <rect x="4" y="7" width="2" height="7" fill="#1E1B4B"/>
+      <rect x="10" y="7" width="2" height="7" fill="#1E1B4B"/>
+      <!-- Holding a friendly grass block -->
+      <rect x="5" y="10" width="6" height="2" fill="#5D9B3C"/>
+      <rect x="5" y="12" width="6" height="3" fill="#8B5A2B"/>
+      <rect x="6" y="15" width="1" height="7" fill="#1E1B4B"/>
+      <rect x="9" y="15" width="1" height="7" fill="#1E1B4B"/>
+    </svg>`;
+  }
+  if (key === 'ender_dragon') {
+    return `<svg class="pixel-art" viewBox="0 0 28 20" width="100%" height="100%">
+      <!-- Wings -->
+      <rect x="1" y="2" width="8" height="6" fill="#581C87"/>
+      <rect x="3" y="4" width="5" height="3" fill="#7E22CE"/>
+      <rect x="19" y="2" width="8" height="6" fill="#581C87"/>
+      <rect x="20" y="4" width="5" height="3" fill="#7E22CE"/>
+      <!-- Body & Horns -->
+      <rect x="9" y="6" width="10" height="8" fill="#3B0764"/>
+      <rect x="10" y="2" width="2" height="3" fill="#C084FC"/>
+      <rect x="16" y="2" width="2" height="3" fill="#C084FC"/>
+      <!-- Head & Cute Purple Eyes -->
+      <rect x="9" y="4" width="10" height="7" fill="#4C1D95"/>
+      <rect x="11" y="6" width="2" height="2" fill="#F0ABFC"/>
+      <rect x="15" y="6" width="2" height="2" fill="#F0ABFC"/>
+      <rect x="12" y="9" width="4" height="2" fill="#6B21A8"/>
+      <!-- Feet -->
+      <rect x="10" y="14" width="3" height="4" fill="#3B0764"/>
+      <rect x="15" y="14" width="3" height="4" fill="#3B0764"/>
+    </svg>`;
+  }
+  if (key === 'wooden_door' || key === 'iron_door') {
+    const isIron = key === 'iron_door';
+    const fill = isIron ? '#CBD5E1' : '#A87544';
+    const border = isIron ? '#64748B' : '#6B4226';
+    const win = isIron ? '#94A3B8' : '#78350F';
+    if (state === 'open') {
+      return `<svg class="pixel-art" viewBox="0 0 16 20" width="100%" height="100%">
+        <rect x="2" y="1" width="12" height="19" fill="#0F172A" opacity="0.25"/>
+        <rect x="2" y="1" width="3" height="19" fill="${fill}" stroke="${border}" stroke-width="1"/>
+        <text x="8" y="12" font-size="6" text-anchor="middle">✨</text>
+      </svg>`;
+    }
+    return `<svg class="pixel-art" viewBox="0 0 16 20" width="100%" height="100%">
+      <rect x="2" y="1" width="12" height="19" fill="${fill}"/>
+      <rect x="2" y="1" width="12" height="1" fill="${border}"/>
+      <rect x="2" y="1" width="1" height="19" fill="${border}"/>
+      <rect x="13" y="1" width="1" height="19" fill="${border}"/>
+      <rect x="4" y="3" width="3" height="4" fill="${win}"/>
+      <rect x="9" y="3" width="3" height="4" fill="${win}"/>
+      <rect x="11" y="11" width="2" height="2" fill="#FBBF24"/>
+    </svg>`;
+  }
+  if (key === 'diamond_ore') {
+    if (state === 'open') {
+      return `<svg class="pixel-art" viewBox="0 0 16 16" width="100%" height="100%">
+        <rect x="5" y="5" width="6" height="6" fill="#38BDF8"/>
+        <rect x="6" y="4" width="4" height="8" fill="#7DD3FC"/>
+      </svg>`;
+    }
+    return `<svg class="pixel-art" viewBox="0 0 16 16" width="100%" height="100%">
+      <rect x="1" y="1" width="14" height="14" fill="#64748B"/>
+      <rect x="2" y="2" width="12" height="12" fill="#94A3B8"/>
+      <rect x="4" y="4" width="3" height="2" fill="#38BDF8"/>
+      <rect x="9" y="5" width="3" height="3" fill="#0EA5E9"/>
+      <rect x="5" y="10" width="3" height="2" fill="#38BDF8"/>
+      <rect x="10" y="10" width="2" height="2" fill="#7DD3FC"/>
+    </svg>`;
+  }
+  if (key === 'treasure_chest') {
+    if (state === 'open') {
+      return `<svg class="pixel-art" viewBox="0 0 16 16" width="100%" height="100%">
+        <rect x="2" y="2" width="12" height="4" fill="#92400E"/>
+        <rect x="3" y="5" width="10" height="3" fill="#FDE047"/>
+        <rect x="2" y="7" width="12" height="8" fill="#B45309"/>
+        <rect x="7" y="8" width="2" height="3" fill="#FBBF24"/>
+      </svg>`;
+    }
+    return `<svg class="pixel-art" viewBox="0 0 16 16" width="100%" height="100%">
+      <rect x="2" y="4" width="12" height="11" fill="#B45309"/>
+      <rect x="2" y="4" width="12" height="2" fill="#78350F"/>
+      <rect x="2" y="8" width="12" height="1" fill="#78350F"/>
+      <rect x="7" y="7" width="2" height="4" fill="#FBBF24"/>
+    </svg>`;
+  }
+  if (key === 'broken_bridge') {
+    const totalPlanks = 5;
+    const built = state === 'open' ? totalPlanks : Math.max(1, Math.round(progressRatio * totalPlanks));
+    let planksSvg = '';
+    for (let i = 0; i < totalPlanks; i++) {
+      const x = 1 + i * 4;
+      if (i < built) {
+        planksSvg += `<rect x="${x}" y="9" width="3" height="3" fill="#A87544"/><rect x="${x}" y="8" width="3" height="1" fill="#D97706"/>`;
+      } else {
+        planksSvg += `<rect x="${x}" y="9" width="3" height="3" fill="none" stroke="#CBD5E1" stroke-dasharray="1 1" stroke-width="0.6"/>`;
+      }
+    }
+    return `<svg class="pixel-art" viewBox="0 0 22 16" width="100%" height="100%">
+      <rect x="0" y="12" width="22" height="4" fill="#38BDF8"/>
+      ${planksSvg}
+    </svg>`;
+  }
+  return '';
+}
+
+// ============================================================
+// 3. PEDAGOGICAL ENGINE (PURE FUNCTIONS — TESTABLE BY QA)
+// ============================================================
+const VOWELS = new Set(['A','E','I','O','U']);
+const DIACRITIC_MAP = {
+  'Á':'A','À':'A','Â':'A','Ã':'A',
+  'É':'E','Ê':'E',
+  'Í':'I',
+  'Ó':'O','Ô':'O','Õ':'O',
+  'Ú':'U',
+  'Ç':'C'
+};
+
+function normalizeChar(ch) {
+  const up = (ch || '').toUpperCase();
+  return DIACRITIC_MAP[up] || up;
+}
+
+function normalizeWord(str) {
+  return (str || '').toUpperCase().split('').map(normalizeChar).join('');
+}
+
+function isLetterMatch(inputChar, expectedChar, tolerantAccents = true) {
+  const upIn = (inputChar || '').toUpperCase();
+  const upExp = (expectedChar || '').toUpperCase();
+  if (upIn === upExp) return true;
+  if (tolerantAccents) {
+    return normalizeChar(upIn) === normalizeChar(upExp);
+  }
+  return false;
+}
+
+function getFilteredKeys(wordEntry) {
+  const targetNorm = normalizeWord(wordEntry.word);
+  const uniqueTarget = Array.from(new Set(targetNorm.split(''))).filter(c => /^[A-Z]$/.test(c));
+  const poolBase = ['L','M','P','T','V','S','R','N','A','E','O','U','C','G','F','B','D'];
+  const avoid = new Set(uniqueTarget);
+  if (uniqueTarget.includes('B')) { avoid.add('D'); avoid.add('P'); avoid.add('Q'); }
+  if (uniqueTarget.includes('D')) { avoid.add('B'); avoid.add('P'); avoid.add('Q'); }
+  if (uniqueTarget.includes('P')) { avoid.add('Q'); avoid.add('B'); avoid.add('D'); }
+  if (uniqueTarget.includes('M')) { avoid.add('W'); avoid.add('N'); }
+  const candidates = poolBase.filter(c => !avoid.has(c));
+  const idNum = parseInt((wordEntry.id || '1').replace(/\D/g, ''), 10) || 1;
+  const distractors = [];
+  for (let i = 0; i < 3 && i < candidates.length; i++) {
+    distractors.push(candidates[(idNum + i * 2) % candidates.length]);
+  }
+  const combined = Array.from(new Set([...uniqueTarget, ...distractors]));
+  // Deterministic shuffle based on word length & id
+  combined.sort((a, b) => ((a.charCodeAt(0) * 7 + idNum) % 29) - ((b.charCodeAt(0) * 7 + idNum) % 29));
+  return combined;
+}
+
+function computeSyllableEndIndex(wordEntry, cursorIndex) {
+  const syllables = wordEntry.syllables && wordEntry.syllables.length ? wordEntry.syllables : [wordEntry.word];
+  let acc = 0;
+  for (const syl of syllables) {
+    acc += syl.length;
+    if (cursorIndex < acc) return acc;
+  }
+  return wordEntry.word.length;
+}
+
+function calculateRewardStars(errorsCount, hintsUsed) {
+  if (errorsCount === 0 && hintsUsed === 0) return 3;
+  if (errorsCount <= 2 && hintsUsed <= 1) return 2;
+  return 1; // Minimum 1 star ALWAYS guaranteed (Zero Frustration!)
+}
+
+function autoSplitSyllables(word) {
+  const up = word.toUpperCase().trim();
+  if (up.length <= 3) return [up];
+  const chunks = [];
+  let i = 0;
+  while (i < up.length) {
+    const rem = up.length - i;
+    if (rem <= 3) { chunks.push(up.slice(i)); break; }
+    chunks.push(up.slice(i, i + 2));
+    i += 2;
+  }
+  return chunks;
+}
+
+// ============================================================
+// 4. AUDIO MANAGER (CALM WEB AUDIO SFX + WEB SPEECH PT-BR)
+// ============================================================
+const AudioEngine = {
+  ctx: null,
+  ensureCtx() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) this.ctx = new AC();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  },
+  playTone(freq, duration, type = 'sine', gainScale = 0.25, delay = 0) {
+    const vol = profile.settings.sfxVolume;
+    if (vol <= 0.01) return;
+    this.ensureCtx();
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime + delay;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(gainScale * vol, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  },
+  sfxSoftWood() { this.playTone(190, 0.09, 'triangle', 0.22); },
+  sfxCorrectLetter(step) {
+    const notes = [440, 493.88, 523.25, 587.33, 659.25, 698.46, 783.99];
+    this.playTone(notes[step % notes.length], 0.16, 'sine', 0.28);
+  },
+  sfxWin() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 0.22, 'sine', 0.26, i * 0.09));
+  },
+  sfxTNT() {
+    this.playTone(260, 0.12, 'triangle', 0.25, 0);
+    this.playTone(390, 0.15, 'sine', 0.25, 0.08);
+    this.playTone(580, 0.2, 'sine', 0.25, 0.16);
+  },
+  sfxPickaxe() {
+    this.playTone(680, 0.08, 'triangle', 0.22, 0);
+    this.playTone(920, 0.16, 'sine', 0.26, 0.08);
+  },
+  speak(text) {
+    const vol = profile.settings.voiceVolume;
+    if (vol <= 0.01 || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'pt-BR';
+      u.rate = 0.85;
+      u.pitch = 1.05;
+      u.volume = vol;
+      const voices = window.speechSynthesis.getVoices();
+      const ptVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('pt-br')) || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('pt'));
+      if (ptVoice) u.voice = ptVoice;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+};
+
+// ============================================================
+// 5. PERSISTENT PLAYER PROFILE (LOCALSTORAGE)
+// ============================================================
+const STORAGE_KEY = location.pathname.includes('/MineLetras-staging/')||new URLSearchParams(location.search).has('staging')?'mineletras_staging_v04':'mineletras_profile_v1';
+
+const DEFAULT_PROFILE = {
+  stars: 0,
+  xp: 0,
+  tntCount: 3,
+  flawlessStreak: 0,
+  armor: 'leather',
+  pet: 'none',
+  unlockedArmors: ['leather'],
+  unlockedPets: ['none'],
+  defeatedMobs: [],
+  customWords: [],
+  wordStats: {},
+  settings: {
+    voiceVolume: 0.9,
+    sfxVolume: 0.6,
+    reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    uppercaseOnly: true,
+    tolerantAccents: true,
+    difficultyOverride: 'biome',
+    keyboardMode: 'auto',
+    idleHintSeconds: 10
+  }
+};
+
+function loadProfile() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {const next=structuredClone(DEFAULT_PROFILE);const prev=JSON.parse(localStorage.getItem('mineletras-v1')||'null');if(prev){next.stars=Number(prev.stars)||0;next.settings.voiceVolume=prev.settings?.voice===false?0:Number(prev.settings?.volume??.65);next.settings.reducedMotion=!!prev.settings?.calm;next.settings.uppercaseOnly=!prev.settings?.lower;next.settings.idleHintSeconds=Number(prev.settings?.idle??10);next.legacyStats=prev.stats||{};}return next;}
+    const parsed = JSON.parse(raw);
+    return {
+      ...structuredClone(DEFAULT_PROFILE),
+      ...parsed,
+      settings: { ...DEFAULT_PROFILE.settings, ...(parsed.settings || {}) }
+    };
+  } catch (e) {
+    return structuredClone(DEFAULT_PROFILE);
+  }
+}
+
+let profile = loadProfile();
+try{if(!localStorage.getItem(STORAGE_KEY))localStorage.setItem(STORAGE_KEY,JSON.stringify(profile))}catch(e){}
+for(const key of Object.keys(AudioEngine)){if(typeof AudioEngine[key]==='function'){const fn=AudioEngine[key];AudioEngine[key]=function(...args){try{return fn.apply(this,args)}catch(e){}}}}
+
+function saveProfile() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profile)); } catch (e) {}
+  applyGlobalSensoryClasses();
+}
+
+function applyGlobalSensoryClasses() {
+  document.body.classList.toggle('reduced-motion', !!profile.settings.reducedMotion);
+  document.body.classList.toggle('lowercase-mode', !profile.settings.uppercaseOnly);
+  const calmBtn = document.getElementById('btn-calm-quick');
+  if (calmBtn) calmBtn.textContent = profile.settings.reducedMotion ? '🧘' : '🌿';
+}
+
+// ============================================================
+// 6. GAME STATE MACHINE (FSM)
+// ============================================================
+const game = {
+  state: 'MAP_SELECT', // MAP_SELECT | EXPLORING | CHALLENGE | ACTION | REWARD | STAGE_COMPLETE
+  biomeId: 'plains',
+  encounterIndex: 0,
+  bossWordIndex: 0,
+  currentWord: null,
+  cursorIndex: 0,
+  errorsOnWord: 0,
+  errorsOnSlot: 0,
+  hintsUsed: 0,
+  highlightedKey: null,
+  peekActive: false,
+  pickaxeUsedInEncounter: false,
+  stageStarsEarned: 0,
+  usedWordIdsInStage: new Set(),
+  lastKeyTime: 0,
+  lastKeyChar: '',
+  idleTimer: null
+};
+
+function getAllWordsForLevel(level) {
+  const all = [...OFFICIAL_WORDS, ...profile.customWords];
+  return all.filter(w => w.level === level);
+}
+
+function pickWordForEncounter(biomeLevel) {
+  const targetLevel = profile.settings.difficultyOverride === 'biome' ? biomeLevel : profile.settings.difficultyOverride;
+  let pool = getAllWordsForLevel(targetLevel).filter(w => !game.usedWordIdsInStage.has(w.id));
+  if (pool.length === 0) pool = getAllWordsForLevel(targetLevel);
+  if (pool.length === 0) pool = OFFICIAL_WORDS;
+  // Prioritize custom family words occasionally (30% chance if unused)
+  const unusedCustom = pool.filter(w => w.isCustom);
+  const chosen = (unusedCustom.length > 0 && Math.random() < 0.35)
+    ? unusedCustom[Math.floor(Math.random() * unusedCustom.length)]
+    : pool[Math.floor(Math.random() * pool.length)];
+  game.usedWordIdsInStage.add(chosen.id);
+  return chosen;
+}
+
+let runEpoch=0;
+function startBiome(biomeId) {
+  runEpoch++;
+  AudioEngine.ensureCtx();
+  game.biomeId = biomeId;
+  game.encounterIndex = 0;
+  game.bossWordIndex = 0;
+  game.stageStarsEarned = 0;
+  game.usedWordIdsInStage = new Set();
+
+  document.getElementById('screen-home').classList.remove('active');
+  document.getElementById('screen-game').classList.add('active');
+
+  const stageEl = document.getElementById('game-stage');
+  stageEl.className = 'game-stage ' + BIOMES[biomeId].bgClass;
+
+  renderStagePlayer();
+  startEncounter();
+}
+
+function startEncounter() {
+  const epoch=runEpoch;
+  clearIdleTimer();
+  const biome = BIOMES[game.biomeId];
+  const enc = biome.encounters[game.encounterIndex];
+  if (!enc) {
+    finishStage();
+    return;
+  }
+
+  game.state = 'EXPLORING';
+  game.pickaxeUsedInEncounter = false;
+  renderHud();
+
+  const avatarEl = document.getElementById('stage-avatar');
+  const targetEl = document.getElementById('stage-target');
+  const bannerEl = document.getElementById('encounter-banner');
+  const bossBar = document.getElementById('boss-bar-wrap');
+
+  targetEl.className = 'actor-target' + (enc.type === 'boss' ? ' boss-size' : '');
+  targetEl.style.opacity = '0';
+  avatarEl.classList.add('anim-walk');
+  bannerEl.textContent = 'Caminhando pela ' + biome.name + '...';
+
+  if (enc.type === 'boss') {
+    bossBar.classList.add('visible');
+    for (let i = 0; i < 3; i++) {
+      document.getElementById('boss-seg-' + i).classList.toggle('cleared', i < game.bossWordIndex);
+    }
+  } else {
+    bossBar.classList.remove('visible');
+  }
+
+  setTimeout(() => {
+    if(epoch!==runEpoch||game.state!=='EXPLORING')return;
+    avatarEl.classList.remove('anim-walk');
+    targetEl.innerHTML = getEntitySVG(enc.entityKey, 'closed', 0);
+    targetEl.style.opacity = '1';
+    if (!profile.settings.reducedMotion) targetEl.classList.add('anim-float');
+    bannerEl.textContent = enc.type === 'obstacle'
+      ? `Obstáculo: ${enc.displayName}!`
+      : `Apareceu: ${enc.displayName}!`;
+    beginWordChallenge();
+  }, profile.settings.reducedMotion ? 220 : 650);
+}
+
+function beginWordChallenge() {
+  const biome = BIOMES[game.biomeId];
+  const enc = biome.encounters[game.encounterIndex];
+  const levelToUse = enc.type === 'boss' && profile.settings.difficultyOverride === 'biome'
+    ? (game.bossWordIndex === 0 ? 'easy' : game.bossWordIndex === 1 ? 'medium' : 'hard')
+    : biome.level;
+
+  game.currentWord = pickWordForEncounter(levelToUse);
+  game.cursorIndex = 0;
+  game.errorsOnWord = 0;
+  game.errorsOnSlot = 0;
+  game.hintsUsed = 0;
+  game.highlightedKey = null;
+  game.peekActive = false;
+  game.state = 'CHALLENGE';
+
+  renderWordBoard();
+  renderKeyboard();
+  updateToolsUI();
+
+  // Show bonus ore button when pickaxe hasn't been used in this encounter
+  document.getElementById('bonus-ore-btn').classList.toggle('visible', !game.pickaxeUsedInEncounter);
+
+  const epoch=runEpoch;const word=game.currentWord;setTimeout(() => {if(epoch===runEpoch&&game.state==='CHALLENGE'&&game.currentWord===word)speakCurrentWord()}, 250);
+  resetIdleTimer();
+}
+
+function handleLetterInput(rawChar, fromPhysical = false) {
+  if (game.state !== 'CHALLENGE' || !game.currentWord) return;
+  const char = rawChar.toUpperCase();
+  if (!/^[A-ZÇÁÀÂÃÉÊÍÓÔÕÚ]$/.test(char)) return;
+
+
+
+  AudioEngine.ensureCtx();
+  resetIdleTimer();
+
+  const keyBtn = document.querySelector(`.kb-key[data-key="${normalizeChar(char)}"]`);
+  if (fromPhysical && keyBtn) {
+    keyBtn.classList.add('phys-active');
+    setTimeout(() => keyBtn.classList.remove('phys-active'), 140);
+  }
+
+  const expectedChar = game.currentWord.word[game.cursorIndex];
+  const matched = isLetterMatch(char, expectedChar, profile.settings.tolerantAccents);
+
+  if (matched) {
+    const hadAccentAssist = char !== expectedChar;
+    game.cursorIndex++;
+    game.errorsOnSlot = 0;
+    game.highlightedKey = null;
+    AudioEngine.sfxCorrectLetter(game.cursorIndex);
+
+    renderWordBoard(hadAccentAssist ? game.cursorIndex - 1 : -1);
+    renderKeyboard();
+
+    // Update broken bridge planks progressively!
+    const enc = BIOMES[game.biomeId].encounters[game.encounterIndex];
+    if (enc && enc.entityKey === 'broken_bridge') {
+      document.getElementById('stage-target').innerHTML = getEntitySVG(
+        'broken_bridge',
+        'closed',
+        game.cursorIndex / game.currentWord.word.length
+      );
+    }
+
+    if (game.cursorIndex >= game.currentWord.word.length) {
+      completeCurrentWord();
+    }
+  } else {
+    // ZERO FRUSTRATION: gentle wood tap + small key wiggle, NEVER lose progress
+    game.errorsOnWord++;
+    game.errorsOnSlot++;
+    AudioEngine.sfxSoftWood();
+
+    if (keyBtn && !profile.settings.reducedMotion) {
+      keyBtn.classList.remove('key-shake');
+      void keyBtn.offsetWidth;
+      keyBtn.classList.add('key-shake');
+    }
+
+    // Auto scaffolding after 2 errors on the same letter
+    if (game.errorsOnSlot >= 2) {
+      triggerLetterHint(true);
+    }
+  }
+}
+
+function triggerLetterHint(isAuto = false) {
+  if (game.state !== 'CHALLENGE' || !game.currentWord) return;
+  const expected = profile.settings.tolerantAccents ? normalizeChar(game.currentWord.word[game.cursorIndex]) : game.currentWord.word[game.cursorIndex];
+  if(game.highlightedKey!==expected || !isAuto) game.hintsUsed++;
+  game.highlightedKey = expected;
+  renderKeyboard();
+  AudioEngine.speak(expected);
+}
+
+function useLightPotion() {
+  AudioEngine.sfxPickaxe();
+  triggerLetterHint(false);
+}
+
+function useTNT() {
+  if (game.state !== 'CHALLENGE' || !game.currentWord || profile.tntCount <= 0) return;
+  profile.tntCount--;
+  game.hintsUsed++;
+  saveProfile();
+  AudioEngine.sfxTNT();
+  spawnConfetti('#EF4444');
+
+  const endIdx = computeSyllableEndIndex(game.currentWord, game.cursorIndex);
+  game.cursorIndex = endIdx;
+  game.errorsOnSlot = 0;
+  game.highlightedKey = null;
+  updateToolsUI();
+  renderWordBoard();
+  renderKeyboard();
+
+  if (game.cursorIndex >= game.currentWord.word.length) {
+    completeCurrentWord();
+  } else {
+    resetIdleTimer();
+  }
+}
+
+function usePickaxeBonus() {
+  if (game.state !== 'CHALLENGE' || game.pickaxeUsedInEncounter) return;
+  game.pickaxeUsedInEncounter = true;
+  profile.stars += 1;
+  profile.xp += 10;
+  game.stageStarsEarned += 1;
+  saveProfile();
+  AudioEngine.sfxPickaxe();
+  spawnConfetti('#38BDF8');
+  document.getElementById('bonus-ore-btn').classList.remove('visible');
+  updateToolsUI();
+  renderHud();
+}
+
+function usePeek() {
+  if (game.state !== 'CHALLENGE') return;
+  game.peekActive = true;
+  renderWordBoard();
+  const epoch=runEpoch,word=game.currentWord;setTimeout(() => {
+    if(epoch!==runEpoch||game.currentWord!==word||game.state!=='CHALLENGE')return;
+    game.peekActive = false;
+    renderWordBoard();
+  }, 2200);
+}
+
+function completeCurrentWord() {
+  if(game.state!=='CHALLENGE')return;
+  const epoch=runEpoch;
+  clearIdleTimer();
+  game.state = 'ACTION';
+  document.getElementById('bonus-ore-btn').classList.remove('visible');
+
+  const wordObj = game.currentWord;
+  const stars = calculateRewardStars(game.errorsOnWord, game.hintsUsed);
+  const enc = BIOMES[game.biomeId].encounters[game.encounterIndex];
+
+  // Update mastery stats
+  const stat = profile.wordStats[wordObj.id] || { word: wordObj.word, completed: 0, noHintCount: 0 };
+  stat.completed += 1;
+  if (game.hintsUsed === 0 && game.errorsOnWord === 0) stat.noHintCount += 1;
+  profile.wordStats[wordObj.id] = stat;
+
+  // Earn stars, XP and TNT recharge
+  profile.stars += stars;
+  profile.xp += stars * 15;
+  game.stageStarsEarned += stars;
+  if (stars === 3) {
+    profile.flawlessStreak += 1;
+    if (profile.flawlessStreak >= 3) {
+      profile.tntCount += 1;
+      profile.flawlessStreak = 0;
+    }
+  } else {
+    profile.flawlessStreak = 0;
+  }
+
+  // Action animation on stage
+  const avatarEl = document.getElementById('stage-avatar');
+  const targetEl = document.getElementById('stage-target');
+  AudioEngine.sfxWin();
+  AudioEngine.speak(wordObj.word + '! Muito bem!');
+
+  if (!profile.settings.reducedMotion) {
+    avatarEl.classList.add('anim-attack');
+    setTimeout(() => avatarEl.classList.remove('anim-attack'), 450);
+  }
+
+  const isBossMid = enc.type === 'boss' && game.bossWordIndex < enc.wordsCount - 1;
+
+  if (isBossMid) {
+    spawnConfetti('#A855F7');
+    game.bossWordIndex++;
+    document.getElementById('boss-seg-' + (game.bossWordIndex - 1)).classList.add('cleared');
+  } else {
+    if (enc.type === 'obstacle') {
+      targetEl.innerHTML = getEntitySVG(enc.entityKey, 'open', 1);
+      spawnConfetti('#FBBF24');
+    } else {
+      targetEl.classList.add('anim-defeated');
+      spawnConfetti(enc.entityKey === 'creeper' ? '#4ADE80' : '#FBBF24');
+      if (!profile.defeatedMobs.includes(enc.entityKey)) {
+        profile.defeatedMobs.push(enc.entityKey);
+      }
+      if (enc.type === 'boss') {
+        document.getElementById('boss-seg-2').classList.add('cleared');
+      }
+    }
+  }
+
+  saveProfile();
+  renderHud();
+
+  // Reward card toast
+  const fb = document.getElementById('stage-feedback');
+  document.getElementById('feedback-stars').textContent = '⭐'.repeat(stars);
+  const cheers = ['MUITO BEM!', 'ARRASOU!', 'PARABÉNS!', 'INCRÍVEL!'];
+  document.getElementById('feedback-text').textContent = `${wordObj.word} • ${cheers[Math.floor(Math.random() * cheers.length)]}`;
+  fb.classList.add('visible');
+
+  setTimeout(() => {
+    if(epoch!==runEpoch||game.state!=='ACTION')return;
+    fb.classList.remove('visible');
+    targetEl.classList.remove('anim-defeated', 'anim-float');
+    if (isBossMid) {
+      beginWordChallenge();
+    } else {
+      game.bossWordIndex = 0;
+      game.encounterIndex++;
+      startEncounter();
+    }
+  }, profile.settings.reducedMotion ? 1100 : 1850);
+}
+
+function finishStage() {
+  game.state = 'STAGE_COMPLETE';
+  const biome = BIOMES[game.biomeId];
+  document.getElementById('complete-title').textContent = `Você completou: ${biome.name}!`;
+  document.getElementById('complete-summary').textContent = `Ganhou +${game.stageStarsEarned} estrelinhas nesta aventura! Total: ⭐ ${profile.stars}`;
+  document.getElementById('modal-complete').classList.add('open');
+  AudioEngine.sfxWin();
+  AudioEngine.speak('Parabéns! Você completou a fase!');
+}
+
+function replayCurrentBiome() {
+  closeModal('modal-complete');
+  startBiome(game.biomeId);
+}
+
+function closeCompleteAndHome() {
+  closeModal('modal-complete');
+  goHome();
+}
+
+function goHome() {
+  runEpoch++;document.getElementById('stage-feedback').classList.remove('visible');
+  clearIdleTimer();
+  game.state = 'MAP_SELECT';
+  document.getElementById('screen-game').classList.remove('active');
+  document.getElementById('screen-home').classList.add('active');
+  renderHome();
+}
+
+function speakCurrentWord() {
+  if (game.currentWord) AudioEngine.speak(game.currentWord.word);
+}
+
+function clearIdleTimer() {
+  if (game.idleTimer) { clearTimeout(game.idleTimer); game.idleTimer = null; }
+}
+
+function resetIdleTimer() {
+  clearIdleTimer();
+  const sec = Number(profile.settings.idleHintSeconds) || 0;
+  if (sec <= 0 || game.state !== 'CHALLENGE') return;
+  game.idleTimer = setTimeout(() => {
+    if (game.state === 'CHALLENGE') {
+      const expected=profile.settings.tolerantAccents ? normalizeChar(game.currentWord.word[game.cursorIndex]) : game.currentWord.word[game.cursorIndex];if(game.highlightedKey!==expected)game.hintsUsed++;game.highlightedKey=expected;
+      renderKeyboard();
+    }
+  }, sec * 1000);
+}
+
+function spawnConfetti(primaryColor) {
+  if (profile.settings.reducedMotion) return;
+  const layer = document.getElementById('confetti-layer');
+  const colors = [primaryColor, '#FBBF24', '#38BDF8', '#4ADE80', '#F472B6'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-pixel';
+    el.style.left = (55 + Math.random() * 25) + '%';
+    el.style.top = (35 + Math.random() * 25) + '%';
+    el.style.background = colors[i % colors.length];
+    el.style.setProperty('--dx', ((Math.random() - 0.5) * 180) + 'px');
+    el.style.setProperty('--dy', ((Math.random() - 0.8) * 140) + 'px');
+    layer.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+}
+
+// ============================================================
+// 7. UI RENDERERS
+// ============================================================
+function renderHome() {
+  document.getElementById('home-stars').textContent = profile.stars;
+  document.getElementById('home-xp').textContent = profile.xp;
+  document.getElementById('home-tnt').textContent = profile.tntCount;
+  document.getElementById('home-avatar-svg').innerHTML = getAvatarSVG(profile.armor);
+  document.getElementById('home-pet-svg').innerHTML = getPetSVG(profile.pet);
+  document.getElementById('banner-creeper').innerHTML = getEntitySVG('creeper');
+  document.getElementById('banner-door').innerHTML = getEntitySVG('wooden_door');
+  document.getElementById('banner-skeleton').innerHTML = getEntitySVG('skeleton');
+  document.getElementById('banner-ore').innerHTML = getEntitySVG('diamond_ore');
+  document.getElementById('banner-dragon').innerHTML = getEntitySVG('ender_dragon');
+  document.getElementById('banner-enderman').innerHTML = getEntitySVG('enderman');
+}
+
+function renderStagePlayer() {
+  document.getElementById('stage-avatar').innerHTML = getAvatarSVG(profile.armor);
+  document.getElementById('stage-pet').innerHTML = getPetSVG(profile.pet);
+}
+
+function renderHud() {
+  document.getElementById('hud-stars').textContent = profile.stars;
+  const biome = BIOMES[game.biomeId];
+  const prog = document.getElementById('hud-progress');
+  prog.setAttribute('aria-label',biome.name+' — '+Math.min(game.encounterIndex,biome.encounters.length)+' de '+biome.encounters.length+' concluídos');
+  prog.innerHTML = biome.encounters.map((e, idx) => {
+    const cls = idx < game.encounterIndex ? 'done' : idx === game.encounterIndex ? 'current' : '';
+    const icon = idx < game.encounterIndex ? '✓' : ({creeper:'🌿',wooden_door:'🚪',zombie:'🧟',treasure_chest:'🎁',diamond_ore:'💎',skeleton:'💀',broken_bridge:'🌉',spider:'🕷',enderman:'👾',iron_door:'🚪',ender_dragon:'🐉'}[e.entityKey]||idx+1);
+    return `<div class="progress-node ${cls}" title="${e.displayName}" aria-label="${idx+1}. ${e.displayName}: ${idx<game.encounterIndex?'concluído':idx===game.encounterIndex?'agora':'próximo'}" ${idx===game.encounterIndex?'aria-current="step"':''}>${icon}</div>`;
+  }).join('');
+}
+
+function updateToolsUI() {
+  document.getElementById('game-tnt-count').textContent = profile.tntCount;
+  document.getElementById('btn-tnt').disabled = profile.tntCount <= 0;
+  document.getElementById('btn-pickaxe').disabled = game.pickaxeUsedInEncounter;
+  const showPeek = game.currentWord && game.currentWord.level === 'hard';
+  document.getElementById('btn-peek').style.display = showPeek ? 'inline-flex' : 'none';
+}
+
+function renderWordBoard(accentGlowIdx = -1) {
+  const w = game.currentWord;
+  if (!w) return;
+  document.getElementById('word-emoji').textContent = w.emoji || '⭐';
+
+  // Map each letter index to its syllable index for Medium level coloring
+  const sylMap = [];
+  const syllables = w.syllables && w.syllables.length ? w.syllables : [w.word];
+  syllables.forEach((syl, sIdx) => {
+    for (let i = 0; i < syl.length; i++) sylMap.push(sIdx);
+  });
+
+  const showGhost = w.level === 'easy' || game.peekActive;
+  const showSylColor = w.level === 'medium';
+  const slotsRow = document.getElementById('slots-row');
+
+  slotsRow.innerHTML = w.word.split('').map((ch, idx) => {
+    const isFilled = idx < game.cursorIndex;
+    const isCurrent = idx === game.cursorIndex;
+    const classes = ['letter-slot'];
+    if (showSylColor) classes.push('syl-' + ((sylMap[idx] || 0) % 4));
+    if (isFilled) classes.push('filled');
+    if (isCurrent) classes.push('current');
+    if (idx === accentGlowIdx) classes.push('accent-glow');
+
+    const displayChar=profile.settings.uppercaseOnly?ch:ch.toLowerCase();
+    const content = isFilled
+      ? displayChar
+      : (showGhost ? `<span class="ghost-char">${displayChar}</span>` : '');
+    return `<div class="${classes.join(' ')}">${content}</div>`;
+  }).join('');
+}
+
+function getEffectiveKeyboardMode() {
+  const pref = profile.settings.keyboardMode;
+  if (pref !== 'auto') return pref;
+  if (game.currentWord && game.currentWord.level === 'easy') return 'FILTERED';
+  if (game.currentWord && game.currentWord.level === 'medium') return 'ALPHABETICAL';
+  return 'QWERTY_COLORED';
+}
+
+function renderKeyboard() {
+  const zone = document.getElementById('keyboard-zone');
+  const mode = getEffectiveKeyboardMode();
+  let rows = [];
+
+  if (mode === 'FILTERED' && game.currentWord) {
+    const keys = getFilteredKeys(game.currentWord);
+    const half = Math.ceil(keys.length / 2);
+    rows = [keys.slice(0, half), keys.slice(half)];
+  } else if (mode === 'ALPHABETICAL') {
+    rows = [
+      ['A','B','C','D','E','F','G','H','I'],
+      ['J','K','L','M','N','O','P','Q','R'],
+      ['S','T','U','V','W','X','Y','Z']
+    ];
+  } else {
+    rows = [
+      ['Q','W','E','R','T','Y','U','I','O','P'],
+      ['A','S','D','F','G','H','J','K','L'],
+      ['Z','X','C','V','B','N','M']
+    ];
+  }
+
+  if (!profile.settings.tolerantAccents && game.currentWord) { const extras=[...new Set([...game.currentWord.word].filter(c=>normalizeChar(c)!==c))]; if(extras.length) rows.push(extras); }
+  zone.innerHTML = rows.map(row => `
+    <div class="kb-row">
+      ${row.map(k => {
+        const cls = ['kb-key'];
+        if (mode === 'FILTERED') cls.push('filtered-key');
+        if (VOWELS.has(k)) cls.push('vowel');
+        if (game.highlightedKey === k) cls.push('key-hint');
+        return `<button class="${cls.join(' ')}" data-key="${k}" onclick="handleLetterInput('${k}')" aria-label="Letra ${k}">${profile.settings.uppercaseOnly?k:k.toLowerCase()}</button>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// 8. MODALS: CHEST, ALBUM & PARENT PANEL (3s HOLD GATE)
+// ============================================================
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function openChestModal() {
+  document.getElementById('chest-stars').textContent = profile.stars;
+  document.getElementById('armor-shop-grid').innerHTML = ARMORS.map(a => {
+    const unlocked = profile.unlockedArmors.includes(a.id);
+    const equipped = profile.armor === a.id;
+    let btnHtml = '';
+    if (equipped) btnHtml = `<button class="mc-btn green" disabled style="min-height:36px;font-size:0.78rem;">✓ Usando</button>`;
+    else if (unlocked) btnHtml = `<button class="mc-btn blue" style="min-height:36px;font-size:0.78rem;" onclick="equipArmor('${a.id}')">Usar</button>`;
+    else btnHtml = `<button class="mc-btn gold" style="min-height:36px;font-size:0.78rem;" ${profile.stars < a.cost ? 'disabled' : ''} onclick="buyArmor('${a.id}')">⭐ ${a.cost}</button>`;
+    return `<div class="shop-card ${equipped ? 'equipped' : ''}">
+      <div style="width:52px;height:52px;">${getAvatarSVG(a.id)}</div>
+      <strong style="font-size:0.84rem;">${a.name}</strong>
+      ${btnHtml}
+    </div>`;
+  }).join('');
+
+  document.getElementById('pet-shop-grid').innerHTML = PETS.map(p => {
+    const unlocked = profile.unlockedPets.includes(p.id);
+    const equipped = profile.pet === p.id;
+    let btnHtml = '';
+    if (equipped) btnHtml = `<button class="mc-btn green" disabled style="min-height:36px;font-size:0.78rem;">✓ Comigo</button>`;
+    else if (unlocked) btnHtml = `<button class="mc-btn blue" style="min-height:36px;font-size:0.78rem;" onclick="equipPet('${p.id}')">Levar</button>`;
+    else btnHtml = `<button class="mc-btn gold" style="min-height:36px;font-size:0.78rem;" ${profile.stars < p.cost ? 'disabled' : ''} onclick="buyPet('${p.id}')">⭐ ${p.cost}</button>`;
+    return `<div class="shop-card ${equipped ? 'equipped' : ''}">
+      <div style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;">${p.id === 'none' ? '🚫' : getPetSVG(p.id)}</div>
+      <strong style="font-size:0.84rem;">${p.name}</strong>
+      ${btnHtml}
+    </div>`;
+  }).join('');
+
+  document.getElementById('modal-chest').classList.add('open');
+}
+
+function buyArmor(id) {
+  const a = ARMORS.find(x => x.id === id);
+  if (!a || profile.stars < a.cost) return;
+  profile.stars -= a.cost;
+  profile.unlockedArmors.push(id);
+  profile.armor = id;
+  saveProfile();
+  AudioEngine.sfxWin();
+  renderHome();
+  openChestModal();
+}
+function equipArmor(id) {
+  profile.armor = id;
+  saveProfile();
+  renderHome();
+  openChestModal();
+}
+function buyPet(id) {
+  const p = PETS.find(x => x.id === id);
+  if (!p || profile.stars < p.cost) return;
+  profile.stars -= p.cost;
+  profile.unlockedPets.push(id);
+  profile.pet = id;
+  saveProfile();
+  AudioEngine.sfxWin();
+  renderHome();
+  openChestModal();
+}
+function equipPet(id) {
+  profile.pet = id;
+  saveProfile();
+  renderHome();
+  openChestModal();
+}
+
+function openAlbumModal() {
+  document.getElementById('album-grid').innerHTML = ALBUM_MOBS.map(m => {
+    const unlocked = profile.defeatedMobs.includes(m.key);
+    return `<div class="shop-card ${unlocked ? 'equipped' : ''}" style="cursor:pointer;" onclick="AudioEngine.speak('${m.name}')">
+      <div style="width:58px;height:58px;filter:${unlocked ? 'none' : 'grayscale(1) opacity(0.35)'};">${getEntitySVG(m.key)}</div>
+      <strong style="font-size:0.85rem;">${m.name}</strong>
+      <span style="font-size:0.75rem;color:#64748B;">${unlocked ? '✓ Desbloqueado • 🔊' : '🔒 Jogue para vencer'}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('modal-album').classList.add('open');
+}
+
+function toggleQuickCalm() {
+  profile.settings.reducedMotion = !profile.settings.reducedMotion;
+  saveProfile();
+}
+
+// Parent Gate (3 seconds continuous press)
+(function setupParentGate() {
+  const btn = document.getElementById('btn-parent-gate');
+  const fill = document.getElementById('parent-gate-fill');
+  let holdInterval = null;
+  let startTime = 0;
+  const HOLD_MS = 3000;
+
+  const startHold = (e) => {
+    e.preventDefault();
+    startTime = Date.now();
+    holdInterval = setInterval(() => {
+      const pct = Math.min(100, ((Date.now() - startTime) / HOLD_MS) * 100);
+      fill.style.width = pct + '%';
+      if (pct >= 100) {
+        cancelHold();
+        openParentPanel();
+      }
+    }, 40);
+  };
+  const cancelHold = () => {
+    if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+    fill.style.width = '0%';
+  };
+
+  btn.addEventListener('mousedown', startHold);
+  btn.addEventListener('touchstart', startHold, { passive: false });
+  window.addEventListener('mouseup', cancelHold);
+  window.addEventListener('touchend', cancelHold);
+  btn.addEventListener('mouseleave', cancelHold);
+})();
+
+function openParentPanel() {
+  document.getElementById('set-voice-vol').value = profile.settings.voiceVolume;
+  document.getElementById('set-sfx-vol').value = profile.settings.sfxVolume;
+  document.getElementById('set-reduced-motion').checked = !!profile.settings.reducedMotion;
+  document.getElementById('set-idle-hint').value = String(profile.settings.idleHintSeconds);
+  document.getElementById('set-diff-override').value = profile.settings.difficultyOverride;
+  document.getElementById('set-kb-mode').value = profile.settings.keyboardMode;
+  document.getElementById('set-uppercase').checked = !!profile.settings.uppercaseOnly;
+  document.getElementById('set-tolerant-accents').checked = !!profile.settings.tolerantAccents;
+  renderCustomWordsList();
+  renderProgressSummary();
+  document.getElementById('modal-parents').classList.add('open');
+}
+
+function switchParentTab(tabId, btnEl) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btnEl.classList.add('active');
+}
+
+function saveSettingsFromUI() {
+  profile.settings.voiceVolume = parseFloat(document.getElementById('set-voice-vol').value);
+  profile.settings.sfxVolume = parseFloat(document.getElementById('set-sfx-vol').value);
+  profile.settings.reducedMotion = document.getElementById('set-reduced-motion').checked;
+  profile.settings.idleHintSeconds = parseInt(document.getElementById('set-idle-hint').value, 10);
+  profile.settings.difficultyOverride = document.getElementById('set-diff-override').value;
+  profile.settings.keyboardMode = document.getElementById('set-kb-mode').value;
+  profile.settings.uppercaseOnly = document.getElementById('set-uppercase').checked;
+  profile.settings.tolerantAccents = document.getElementById('set-tolerant-accents').checked;
+  saveProfile();
+}
+
+function addCustomWord() {
+  const input = document.getElementById('custom-word-input');
+  const raw = input.value.trim().toUpperCase().replace(/[^A-ZÁÀÂÃÉÊÍÓÔÕÚÇ]/g, '');
+  if (raw.length < 2) return;
+  const emoji = document.getElementById('custom-word-emoji').value;
+  const level = document.getElementById('custom-word-level').value;
+  profile.customWords.push({
+    id: 'custom_' + Date.now(),
+    word: raw,
+    normalizedWord: normalizeWord(raw),
+    syllables: autoSplitSyllables(raw),
+    level,
+    category: 'Família',
+    emoji,
+    isCustom: true
+  });
+  input.value = '';
+  saveProfile();
+  renderCustomWordsList();
+  AudioEngine.speak(raw);
+}
+
+function deleteCustomWord(id) {
+  profile.customWords = profile.customWords.filter(w => w.id !== id);
+  saveProfile();
+  renderCustomWordsList();
+}
+
+function renderCustomWordsList() {
+  const box = document.getElementById('custom-words-list');
+  if (profile.customWords.length === 0) {
+    box.innerHTML = '<div style="font-size:0.84rem;color:#64748B;">Nenhuma palavra da família cadastrada ainda.</div>';
+    return;
+  }
+  box.innerHTML = profile.customWords.map(w => `
+    <div class="setting-row" style="padding:7px 10px;">
+      <span>${w.emoji} <strong>${w.word}</strong> (${w.syllables.join('-')}) • ${w.level}</span>
+      <div style="display:flex;gap:6px;">
+        <button class="mc-btn blue" style="min-height:32px;padding:2px 8px;font-size:0.78rem;" onclick="AudioEngine.speak('${w.word}')">🔊</button>
+        <button class="mc-btn" style="min-height:32px;padding:2px 8px;font-size:0.78rem;" onclick="deleteCustomWord('${w.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderProgressSummary() {
+  const stats = Object.values(profile.wordStats);
+  const mastered = stats.filter(s => s.noHintCount >= 1).map(s => s.word);
+  const practicing = stats.filter(s => s.noHintCount === 0).map(s => s.word);
+  document.getElementById('progress-summary-text').textContent =
+    `Estrelas: ${profile.stars} | XP: ${profile.xp} | Palavras praticadas: ${stats.length}`;
+  document.getElementById('mastery-lists').innerHTML = `
+    <div><strong>✅ Dominadas sem dica (${mastered.length}):</strong> ${mastered.join(', ') || 'Ainda nenhuma'}</div>
+    <div style="margin-top:4px;"><strong>🌱 Em treinamento (${practicing.length}):</strong> ${practicing.join(', ') || 'Ainda nenhuma'}</div>
+  `;
+}
+
+function resetProgress() {
+  if (!confirm('Deseja zerar estrelas e progresso salvo neste dispositivo?')) return;
+  profile = structuredClone(DEFAULT_PROFILE);
+  saveProfile();
+  renderHome();
+  openParentPanel();
+}
+
+// ============================================================
+// 9. EMBEDDED AUTOMATED QA TEST SUITE
+// ============================================================
+function runAutomatedQASuite() {
+  const tests = [
+    {
+      name: 'Catálogo Oficial possui exatamente 45 palavras (15 por nível)',
+      run: () => OFFICIAL_WORDS.length === 45
+        && OFFICIAL_WORDS.filter(w => w.level === 'easy').length === 15
+        && OFFICIAL_WORDS.filter(w => w.level === 'medium').length === 15
+        && OFFICIAL_WORDS.filter(w => w.level === 'hard').length === 15
+    },
+    {
+      name: 'Acentuação Assistida aceita A para Ã/Á e C para Ç',
+      run: () => isLetterMatch('A', 'Ã', true) && isLetterMatch('A', 'Á', true) && isLetterMatch('C', 'Ç', true) && !isLetterMatch('A', 'Ã', false)
+    },
+    {
+      name: 'Teclado Filtrado (Fácil) não possui duplicatas e inclui todas as letras da palavra',
+      run: () => {
+        const w = OFFICIAL_WORDS[0]; // CASA
+        const keys = getFilteredKeys(w);
+        const noDupes = new Set(keys).size === keys.length;
+        const hasAll = ['C','A','S'].every(l => keys.includes(l));
+        return noDupes && hasAll && keys.length === 6; // 3 unique + 3 distractors
+      }
+    },
+    {
+      name: 'Dinamite (TNT) calcula corretamente o fim da sílaba atual',
+      run: () => {
+        const w = OFFICIAL_WORDS.find(x => x.word === 'PICARETA'); // PI-CA-RE-TA
+        return computeSyllableEndIndex(w, 0) === 2 && computeSyllableEndIndex(w, 2) === 4 && computeSyllableEndIndex(w, 5) === 6;
+      }
+    },
+    {
+      name: 'Regra Zero Frustração garante mínimo de 1 estrela mesmo com vários erros/dicas',
+      run: () => calculateRewardStars(0, 0) === 3 && calculateRewardStars(1, 1) === 2 && calculateRewardStars(12, 5) === 1
+    },
+    {
+      name: 'Normalização de palavras acentuadas (DRAGÃO -> DRAGAO, ÁRVORE -> ARVORE)',
+      run: () => normalizeWord('DRAGÃO') === 'DRAGAO' && normalizeWord('ÁRVORE') === 'ARVORE' && normalizeWord('MÃO') === 'MAO'
+    },
+    {
+      name: 'Boss Ender Dragon exige exatamente 3 palavras sequenciais com checkpoints',
+      run: () => BIOMES.end.encounters.some(e => e.entityKey === 'ender_dragon' && e.wordsCount === 3)
+    },
+    {
+      name: 'Sprites Pixel-Art SVG renderizam válidos para todos os mobs e obstáculos',
+      run: () => ['creeper','zombie','skeleton','spider','enderman','ender_dragon','wooden_door','iron_door','diamond_ore','treasure_chest','broken_bridge']
+        .every(k => getEntitySVG(k).includes('<svg'))
+    }
+  ];
+
+  const out = document.getElementById('qa-results');
+  let passed = 0;
+  out.innerHTML = tests.map(t => {
+    let ok = false;
+    try { ok = !!t.run(); } catch (e) { ok = false; }
+    if (ok) passed++;
+    return `<div class="qa-item ${ok ? 'pass' : 'fail'}">${ok ? '✅ PASS' : '❌ FAIL'} — ${t.name}</div>`;
+  }).join('') + `<div style="font-weight:800;margin-top:4px;">Resultado Final: ${passed}/${tests.length} testes aprovados.</div>`;
+}
+
+// ============================================================
+// 10. PHYSICAL KEYBOARD LISTENER & BOOT
+// ============================================================
+window.addEventListener('keydown', (e) => {
+  if (game.state !== 'CHALLENGE') return;
+  if (document.querySelector('.modal-backdrop.open')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    speakCurrentWord();
+    return;
+  }
+  if (!e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && e.key && e.key.length === 1 && /^[a-zA-ZçÇáàâãéêíóôõúÁÀÂÃÉÊÍÓÔÕÚ]$/.test(e.key)) {
+    e.preventDefault();
+    handleLetterInput(e.key, true);
+  }
+});
+
+// Boot
+applyGlobalSensoryClasses();
+renderHome();
+</script>
+<section class="intro-overlay" id="intro-overlay" hidden aria-label="Introdução"><h1>Giovana, sua aventura vai começar!</h1><video id="intro-video" playsinline controls preload="none"></video><p id="intro-status" role="status">Preparando sua aventura…</p><button class="mc-btn green" id="intro-begin" hidden>▶ Clique aqui para começar</button><button class="mc-btn" id="intro-skip">Pular introdução ➜</button></section><script>
+let introEpoch=0,introURL=null;async function openIntro(biome){const epoch=++introEpoch,overlay=document.getElementById('intro-overlay'),v=document.getElementById('intro-video'),status=document.getElementById('intro-status'),begin=document.getElementById('intro-begin'),skip=document.getElementById('intro-skip');overlay.hidden=false;begin.hidden=true;skip.hidden=false;status.textContent='Preparando sua aventura…';function finish(){introEpoch++;v.pause();v.removeAttribute('src');v.load();if(introURL)URL.revokeObjectURL(introURL);introURL=null;overlay.hidden=true;startBiome(biome)}begin.onclick=skip.onclick=finish;function ready(msg){if(epoch!==introEpoch)return;status.textContent=msg;begin.hidden=false;skip.hidden=true;begin.focus()}v.onended=()=>ready('Agora é a sua vez de explorar!');v.onerror=()=>ready('O vídeo não carregou. Você já pode começar!');try{const parts=await Promise.all(Array.from({length:9},(_,i)=>fetch('./media/intro-'+i+'.bin').then(r=>{if(!r.ok)throw Error('video');return r.arrayBuffer()})));if(epoch!==introEpoch)return;const blob=new Blob(parts,{type:'video/mp4'});if(blob.size!==8087988)throw Error('video incompleto');introURL=URL.createObjectURL(blob);v.src=introURL;status.textContent='Sua história começa aqui!';try{await v.play()}catch(e){if(epoch===introEpoch)status.textContent='Toque no vídeo para assistir.'}}catch(e){ready('O vídeo não carregou. Você já pode começar!')}}if(location.protocol.startsWith('http')&&'serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+</script><script src="worlds.js"></script></body>
+</html>
