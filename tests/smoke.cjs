@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const html = fs.readFileSync('index.html','utf8');
+assert.match(html, /MineLetras - Giovana/);
+for (const file of ['manifest.webmanifest','sw.js','icon.svg']) assert.ok(fs.existsSync(file),file);
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
+assert.ok(scripts.length);
+for (const [,source] of scripts) new vm.Script(source);
+new vm.Script(fs.readFileSync('sw.js','utf8'));
+const manifest=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8'));
+assert.equal(manifest.start_url,'./');
+console.log('Smoke tests passed: entry point, assets, script syntax and manifest');
